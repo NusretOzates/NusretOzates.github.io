@@ -2,10 +2,13 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title="Search" description="Search posts and notes.">
+<BaseLayout title="Search" description="Search articles, talks, and engineering notes.">
   <div class="search-page">
-    <h1>Search</h1>
-    <div id="search"></div>
+    <header class="search-head">
+      <h1>Search</h1>
+      <p>Full-text search across all articles and notes (or press <kbd>⌘K</kbd> anywhere).</p>
+    </header>
+    <div id="search" class="search-box"></div>
     <p id="search-unavailable" class="search-unavailable" hidden>
       Search index is not available yet. Run <code>npm run build</code> in <code>astro-site/</code>, then restart the dev server.
     </p>
@@ -47,27 +50,55 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
 <style>
   .search-page {
-    max-width: 52rem;
+    max-width: 54rem;
     margin: 0 auto;
-    padding: 2.5rem 1.5rem 4rem;
+    padding: 3rem 1.5rem 5rem;
   }
-  .search-page h1 {
-    margin: 0 0 1.5rem;
-    font-size: 2rem;
+
+  .search-head h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.5rem, 5vw, 3.6rem);
+    margin: 0 0 0.5rem;
   }
+
+  .search-head p {
+    color: var(--text-muted);
+    margin: 0 0 2rem;
+  }
+
+  .search-head kbd {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 0.12rem 0.42rem;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .search-box {
+    padding: 1.4rem;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
   .search-unavailable {
     color: var(--text-muted);
     font-size: 0.95rem;
+    margin-top: 1rem;
   }
-  .search-unavailable code {
-    font-family: var(--font-mono);
-    font-size: 0.88em;
-  }
+
   .search-page :global(.pagefind-ui) {
     --pagefind-ui-primary: var(--accent);
     --pagefind-ui-text: var(--text);
-    --pagefind-ui-background: var(--bg);
-    --pagefind-ui-border: var(--border);
+    --pagefind-ui-background: var(--bg-elevated);
+    --pagefind-ui-border: var(--border-strong);
     --pagefind-ui-font: var(--font-body);
+  }
+  .search-page :global(.pagefind-ui__search-input::placeholder) {
+    color: var(--text-muted);
+    opacity: 1;
   }
 </style>

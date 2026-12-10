@@ -1,0 +1,289 @@
+---
+interface Props {
+  postCount: number;
+  talkCount: number;
+  pubCount: number;
+}
+const { postCount, talkCount, pubCount } = Astro.props;
+---
+
+<section class="cinema-runway" data-cinema-runway aria-label="Introduction">
+  <div class="cinema-stage">
+    <div class="stage-frame" data-stage-frame>
+      <!-- z-scene: Full-bleed 2K Istanbul Bosphorus blue-hour twilight -->
+      <img
+        class="plane plane-scene"
+        data-plane="scene"
+        src="/assets/nb3/hero-scene.webp"
+        alt="Twilight view across the Bosphorus strait in Istanbul from a minimalist terrace"
+        width="2560"
+        height="1440"
+        fetchpriority="high"
+        loading="eager"
+      />
+
+      <!-- z-title: Monumental Z-sandwiched typography sitting cleanly in the open 55% twilight sky -->
+      <div class="plane-title-wrap" data-plane="title">
+        <div class="cover-copy">
+          <h1 class="cover-title">Nusret Özateş</h1>
+          <p class="cover-lede">
+            Machine Learning Engineer building end-to-end systems across NLP, medical imaging, AI agents, and production MLOps.
+          </p>
+          <div class="cover-actions">
+            <a class="cover-btn primary" href="#studio">Explore the Studio</a>
+            <a class="cover-btn secondary" href="/posts/">Read {postCount} Articles</a>
+          </div>
+          <p class="cover-facts">
+            {postCount} Articles · {talkCount} Talks · {pubCount} Publications
+          </p>
+        </div>
+      </div>
+
+      <!-- z-near: Native RGBA architectural concrete columns & obsidian marble parapet -->
+      <img
+        class="plane plane-near"
+        data-plane="near"
+        src="/assets/nb3/hero-fg.webp"
+        alt=""
+        aria-hidden="true"
+        width="2560"
+        height="1440"
+        fetchpriority="high"
+        loading="eager"
+      />
+    </div>
+  </div>
+</section>
+
+<script>
+  const runway = document.querySelector<HTMLElement>("[data-cinema-runway]");
+  const sceneEl = runway?.querySelector<HTMLElement>('[data-plane="scene"]');
+  const titleEl = runway?.querySelector<HTMLElement>('[data-plane="title"]');
+  const nearEl = runway?.querySelector<HTMLElement>('[data-plane="near"]');
+
+  if (runway && sceneEl && titleEl && nearEl) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(pointer: fine)");
+
+    let px = 0;
+    let py = 0;
+    let curPx = 0;
+    let curPy = 0;
+    let rafId = 0;
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (reduced.matches || !finePointer.matches) return;
+        px = (e.clientX / window.innerWidth) * 2 - 1;
+        py = (e.clientY / window.innerHeight) * 2 - 1;
+      },
+      { passive: true },
+    );
+
+    const tick = () => {
+      rafId = requestAnimationFrame(tick);
+      const rect = runway.getBoundingClientRect();
+      const totalTravel = Math.max(1, rect.height - window.innerHeight);
+      const p = Math.max(0, Math.min(1, -rect.top / totalTravel));
+
+      // Skip GPU updates when runway is scrolled completely offscreen
+      if (rect.bottom < -120) return;
+
+      if (reduced.matches) {
+        sceneEl.style.transform = "scale(1.06)";
+        nearEl.style.transform = "scale(1.04)";
+        titleEl.style.transform = "translate3d(0, 0, 0)";
+        titleEl.style.opacity = "1";
+        return;
+      }
+
+      curPx += (px - curPx) * 0.07;
+      curPy += (py - curPy) * 0.07;
+      const ptrFade = 1 - Math.min(1, p * 1.4);
+
+      // z-scene: deep twilight Bosphorus moves slowest + subtle push-in
+      const sceneScale = 1.07 + p * 0.09;
+      const sceneX = curPx * -10 * ptrFade;
+      const sceneY = curPy * -6 * ptrFade - p * 18;
+      sceneEl.style.transform = `translate3d(${sceneX.toFixed(2)}px, ${sceneY.toFixed(2)}px, 0) scale(${sceneScale.toFixed(4)})`;
+
+      // z-title: sandwiched mid-depth typography drifts gently upward and dissolves as aperture opens
+      const titleY = curPy * -14 * ptrFade - p * 95;
+      const titleX = curPx * -14 * ptrFade;
+      const titleOpacity = Math.max(0, 1 - p * 1.65);
+      titleEl.style.transform = `translate3d(${titleX.toFixed(2)}px, ${titleY.toFixed(2)}px, 0)`;
+      titleEl.style.opacity = titleOpacity.toFixed(3);
+
+      // z-near: close observatory concrete & marble aperture pushes outward past camera (2.6x speed)
+      const nearScale = 1.04 + p * 0.34;
+      const nearX = curPx * 24 * ptrFade;
+      const nearY = curPy * 16 * ptrFade + p * 70;
+      const nearOpacity = Math.max(0, 1 - Math.max(0, (p - 0.58) / 0.42));
+      nearEl.style.transform = `translate3d(${nearX.toFixed(2)}px, ${nearY.toFixed(2)}px, 0) scale(${nearScale.toFixed(4)})`;
+      nearEl.style.opacity = nearOpacity.toFixed(3);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    window.addEventListener("pagehide", () => cancelAnimationFrame(rafId));
+  }
+</script>
+
+<style>
+  .cinema-runway {
+    position: relative;
+    height: 165vh;
+    background: #070c12;
+  }
+
+  .cinema-stage {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .stage-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .plane {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 58%;
+    will-change: transform, opacity;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .plane-scene {
+    z-index: 1;
+    transform: scale(1.07);
+  }
+
+  .plane-title-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: clamp(4.5rem, 11.5dvh, 8.5rem);
+    padding-inline: clamp(1.25rem, 7vw, 6rem);
+    text-align: center;
+    will-change: transform, opacity;
+  }
+
+  .cover-copy {
+    max-width: min(52rem, 84vw);
+    position: relative;
+  }
+
+  .cover-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(3.4rem, min(10.5vw, 15.5dvh), 8.6rem);
+    line-height: 0.94;
+    letter-spacing: -0.02em;
+    color: #f6f2e8;
+    margin: 0 0 clamp(0.85rem, 2dvh, 1.35rem);
+  }
+
+  .cover-lede {
+    font-size: clamp(0.98rem, min(1.5vw, 2.3dvh), 1.2rem);
+    line-height: 1.55;
+    color: #dce7f0;
+    max-width: 48ch;
+    margin: 0 auto clamp(1.35rem, 2.8dvh, 2rem);
+  }
+
+  .cover-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-bottom: clamp(1rem, 2.2dvh, 1.5rem);
+  }
+
+  .cover-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.72rem 1.35rem;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    transition:
+      transform 0.18s ease,
+      background 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .cover-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .cover-btn.primary {
+    background: #f3efe6;
+    color: #0b141e;
+  }
+
+  .cover-btn.primary:hover {
+    background: #e5dfd2;
+    color: #0b141e;
+  }
+
+  .cover-btn.secondary {
+    background: rgba(8, 15, 24, 0.56);
+    color: #f3efe6;
+    border: 1px solid rgba(243, 239, 230, 0.34);
+    backdrop-filter: blur(10px);
+  }
+
+  .cover-btn.secondary:hover {
+    background: rgba(14, 28, 42, 0.78);
+    border-color: #5ad7e6;
+    color: #f3efe6;
+  }
+
+  .cover-facts {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.05em;
+    color: #b7cad8;
+  }
+
+  .plane-near {
+    z-index: 3;
+    transform: scale(1.04);
+    object-position: center bottom;
+  }
+
+  @media (max-width: 768px) {
+    .cinema-runway {
+      height: 120vh;
+    }
+    .plane-title-wrap {
+      padding-top: clamp(4rem, 13dvh, 6.5rem);
+    }
+    .plane-near {
+      object-fit: cover;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cinema-runway {
+      height: 100dvh;
+    }
+  }
+</style>

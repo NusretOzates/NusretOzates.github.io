@@ -1,24 +1,68 @@
 ---
 import { getCollection, render } from "astro:content";
 import ProseLayout from "../../layouts/ProseLayout.astro";
+import { extractPostMeta } from "../../utils/postMeta";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("posts");
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+  const posts = (await getCollection("posts")).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+
+  return posts.map((post, index) => {
+    const newer = index > 0 ? posts[index - 1] : null;
+    const older = index < posts.length - 1 ? posts[index + 1] : null;
+
+    // Pick up to 3 related articles sharing categories (excluding self & direct neighbors)
+    const related = posts
+      .filter((p) => p.id !== post.id && p.id !== newer?.id && p.id !== older?.id)
+      .map((p) => ({
+        post: p,
+        overlap: p.data.categories.filter((c) => post.data.categories.includes(c)).length,
+      }))
+      .sort((a, b) => b.overlap - a.overlap || b.post.data.date.valueOf() - a.post.data.date.valueOf())
+      .slice(0, 3)
+      .map(({ post: rp }) => ({
+        id: rp.id,
+        title: rp.data.title,
+        date: rp.data.date,
+        readingTime: extractPostMeta(rp.body, rp.data.description).readingTime,
+      }));
+
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        prevPost: older
+          ? { id: older.id, title: older.data.title, date: older.data.date }
+          : null,
+        nextPost: newer
+          ? { id: newer.id, title: newer.data.title, date: newer.data.date }
+          : null,
+        relatedPosts: related,
+      },
+    };
+  });
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, prevPost, nextPost, relatedPosts } = Astro.props;
+const { Content, headings } = await render(post);
+const meta = extractPostMeta(post.body, post.data.description);
+const coverImage = post.data.image ? `/posts/${post.id}/${post.data.image}` : undefined;
 ---
 
 <ProseLayout
   title={post.data.title}
+  description={meta.excerpt}
   date={post.data.date}
   categories={post.data.categories}
   mediumUrl={post.data.mediumUrl}
+  headings={headings}
+  readingTime={meta.readingTime}
+  wordCount={meta.wordCount}
+  coverImage={coverImage}
+  prevPost={prevPost}
+  nextPost={nextPost}
+  relatedPosts={relatedPosts}
 >
   <Content />
 </ProseLayout>

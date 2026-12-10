@@ -5,17 +5,20 @@ import { getCollection } from "astro:content";
 const notes = (await getCollection("notes")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<BaseLayout title="Notes" description="Quick notes and snippets.">
+<BaseLayout title="Notes" description="Quick engineering notes, cluster recipes, and snippets.">
   <div class="listing">
-    <header>
+    <header class="listing-head">
       <h1>Quick Notes</h1>
+      <p>Short practical engineering references, snippets, and commands.</p>
     </header>
-    <ul>
+    <ul class="notes-list">
       {notes.map((note) => (
         <li>
           <a href={`/notes/${note.id}/`}>
-            <span>{note.data.title}</span>
-            <time datetime={note.data.date.toISOString()}>{note.data.date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</time>
+            <span class="note-title">{note.data.title}</span>
+            <time datetime={note.data.date.toISOString()}>
+              {note.data.date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+            </time>
           </a>
         </li>
       ))}
@@ -25,21 +28,64 @@ const notes = (await getCollection("notes")).sort((a, b) => b.data.date.valueOf(
 
 <style>
   .listing {
-    max-width: 52rem;
+    max-width: 54rem;
     margin: 0 auto;
-    padding: 2.5rem 1.5rem 4rem;
+    padding: 3rem 1.5rem 5rem;
   }
-  header h1 { margin: 0 0 1.5rem; font-size: 2rem; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  li a {
+
+  .listing-head h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.5rem, 5vw, 3.6rem);
+    margin: 0 0 0.5rem;
+  }
+
+  .listing-head p {
+    color: var(--text-muted);
+    margin: 0 0 2rem;
+  }
+
+  .notes-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .notes-list li a {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 1rem;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--border);
+    padding: 1.15rem 1.35rem;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
     color: var(--text);
-    text-decoration: none;
+    transition:
+      border-color 0.16s ease,
+      transform 0.16s ease;
   }
-  li a:hover span { color: var(--accent); }
-  time { color: var(--text-muted); font-size: 0.9rem; }
+
+  .notes-list li a:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .notes-list li a:hover .note-title {
+    color: var(--accent);
+  }
+
+  .note-title {
+    font-weight: 500;
+  }
+
+  time {
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
 </style>

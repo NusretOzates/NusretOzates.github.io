@@ -1,305 +1,794 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import CinemaHero from "../components/CinemaHero.astro";
+import VisualPerceptionPortrait from "../components/VisualPerceptionPortrait.astro";
 import { getCollection } from "astro:content";
+import { extractPostMeta } from "../utils/postMeta";
 
 const posts = (await getCollection("posts")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const talks = (await getCollection("talks")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const videos = await getCollection("videos");
+const videos = (await getCollection("videos")).sort((a, b) => a.id.localeCompare(b.id));
 const publications = await getCollection("publications");
-const recentPosts = posts.slice(0, 3);
-const recentTalks = talks.slice(0, 4);
-const previewVideos = videos.slice(0, 2);
+
+const featuredPosts = posts.slice(0, 6).map((post) => ({
+  post,
+  meta: extractPostMeta(post.body, post.data.description),
+}));
+const recentTalks = talks.slice(0, 6);
 
 const socials = [
   { label: "GitHub", href: "https://github.com/NusretOzates" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/nusret-ozates/" },
-  { label: "Email", href: "mailto:m.nusret.ozates@gmail.com" },
-  { label: "Medium", href: "https://medium.com/@m.nusret.ozates" },
   { label: "YouTube", href: "https://youtube.com/@mnusretozates" },
+  { label: "Medium", href: "https://medium.com/@m.nusret.ozates" },
+  { label: "Email", href: "mailto:m.nusret.ozates@gmail.com" },
 ];
+
+const domains = [
+  {
+    title: "NLP & Large Language Models",
+    detail: "Transformer architectures, Turkish LLM evaluation, test-time compute, and domain adaptation.",
+  },
+  {
+    title: "Medical Imaging & Pathology AI",
+    detail: "Clinical pathology report analysis, gland segmentation, and reliable healthcare ML systems.",
+  },
+  {
+    title: "Personalized AI Agents",
+    detail: "Tool-using workflows, multimodal perception pipelines, and controllable agentic systems.",
+  },
+  {
+    title: "Production MLOps",
+    detail: "Request batching, Kafka telemetry, Dockerized inference, Slurm training, and Vertex AI pipelines.",
+  },
+];
+
+function makeBibtex(pub: (typeof publications)[number]) {
+  const cleanAuthors = pub.data.authors.replace(/\*\*/g, "");
+  const yearMatch = pub.data.venue.match(/\b(20\d{2})\b/);
+  const year = yearMatch ? yearMatch[1] : "2025";
+  const slug = pub.data.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .split("_")
+    .slice(0, 3)
+    .join("_");
+  const doi = pub.data.links[0]?.href ?? "";
+  return `@article{ozates${year}_${slug},\n  title={${pub.data.title}},\n  author={${cleanAuthors}},\n  journal={${pub.data.venue}},\n  year={${year}},\n  url={${doi}}\n}`;
+}
 ---
 
-<BaseLayout title="Nusret Özateş" description="Machine Learning Engineer — NLP, medical imaging, MLOps.">
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">Machine Learning Engineer</p>
-      <h1>Nusret Özateş</h1>
-      <p class="lede">
-        I build end-to-end ML systems — from data and training through deployment — with a focus on NLP, medical imaging, and MLOps.
-      </p>
-      <div class="cta-row">
-        <a class="btn primary" href="/posts/">Read the blog</a>
-        <a class="btn ghost" href="mailto:m.nusret.ozates@gmail.com">Get in touch</a>
+<BaseLayout
+  title="Nusret Özateş"
+  description="Machine Learning Engineer — NLP, medical imaging, AI agents, and production MLOps."
+  overlayHeader={true}
+>
+  <CinemaHero postCount={posts.length} talkCount={talks.length} pubCount={publications.length} />
+
+  <!-- Interactive Visual Perception Studio & Bio -->
+  <section id="studio" class="studio-section reveal-on-scroll">
+    <div class="container studio-grid">
+      <div class="studio-visual">
+        <VisualPerceptionPortrait />
       </div>
-      <div class="social-row">
-        {socials.map((s) => (
-          <a href={s.href} target={s.href.startsWith("mailto") ? undefined : "_blank"} rel="noopener noreferrer">{s.label}</a>
+
+      <div class="studio-copy">
+        <h2 class="display-h2">From raw data and research papers to reliable production systems.</h2>
+        <p class="studio-lede">
+          I am Muhammet Nusret Özateş, a Machine Learning Engineer working across natural language processing, clinical medical imaging, AI agents, and MLOps infrastructure. I care about systems that hold up beyond benchmarks — clean data pipelines, rigorous evaluation, and fast inference.
+        </p>
+
+        <div class="domain-grid">
+          {domains.map((d) => (
+            <div class="domain-card">
+              <h3>{d.title}</h3>
+              <p>{d.detail}</p>
+            </div>
+          ))}
+        </div>
+
+        <div class="studio-socials">
+          {socials.map((s) => (
+            <a
+              href={s.href}
+              target={s.href.startsWith("http") ? "_blank" : undefined}
+              rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
+            >
+              {s.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Peer-Reviewed Publications -->
+  <section class="content-section reveal-on-scroll" aria-labelledby="publications-heading">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="publications-heading" class="display-h2">Peer-reviewed publications</h2>
+        <p class="section-sub">Published research in clinical pathology NLP and large-scale social datasets.</p>
+      </div>
+
+      <div class="pub-grid">
+        {publications.map((pub) => {
+          const bib = makeBibtex(pub);
+          return (
+            <article class="pub-card">
+              <p class="pub-venue">{pub.data.venue}</p>
+              <h3>{pub.data.title}</h3>
+              <p
+                class="pub-authors"
+                set:html={pub.data.authors.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}
+              />
+              <div class="pub-actions">
+                {pub.data.links.map((link) => (
+                  <a class="pill-btn primary" href={link.href} target="_blank" rel="noopener noreferrer">
+                    Read Paper ({link.label}) →
+                  </a>
+                ))}
+                <button type="button" class="pill-btn" data-copy-bib={bib}>
+                  Copy BibTeX
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected Writing -->
+  <section class="content-section reveal-on-scroll" aria-labelledby="writing-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <h2 id="writing-heading" class="display-h2">Selected writing</h2>
+          <p class="section-sub">Deep dives on model internals, software craft, and MLOps infrastructure.</p>
+        </div>
+        <a class="all-link" href="/posts/">All {posts.length} articles →</a>
+      </div>
+
+      <div class="writing-bento">
+        {featuredPosts.map(({ post, meta }, idx) => (
+          <a class:list={["post-card", { "is-lead": idx === 0 }]} href={`/posts/${post.id}/`}>
+            {post.data.image && idx === 0 && (
+              <div class="post-thumb">
+                <img src={`/posts/${post.id}/${post.data.image}`} alt="" loading="lazy" />
+              </div>
+            )}
+            <div class="post-inner">
+              <div class="post-meta">
+                <span>
+                  <time datetime={post.data.date.toISOString()}>
+                    {post.data.date.toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                  </time>
+                  {" · "}
+                  {meta.readingTime} min
+                </span>
+                <div class="post-tags">
+                  {post.data.categories.slice(0, 2).map((c) => <span>{c}</span>)}
+                </div>
+              </div>
+              <h3>{post.data.title}</h3>
+              {meta.excerpt && <p class="post-desc">{meta.excerpt}</p>}
+            </div>
+          </a>
         ))}
       </div>
     </div>
-    <div class="hero-visual">
-      <img src="/profile.jpeg" alt="Nusret Özateş" width="320" height="320" loading="eager" />
+  </section>
+
+  <!-- Conference Talks & Workshops -->
+  <section class="content-section reveal-on-scroll" aria-labelledby="talks-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <h2 id="talks-heading" class="display-h2">Talks and workshops</h2>
+          <p class="section-sub">Sharing practical ML engineering across summits, universities, and open-source meetups.</p>
+        </div>
+        <a class="all-link" href="/talks/">All {talks.length} talks →</a>
+      </div>
+
+      <div class="talks-grid">
+        {recentTalks.map((talk) => (
+          <article class="talk-card">
+            <a class="talk-media" href={talk.data.href} target="_blank" rel="noopener noreferrer">
+              <img src={`/${talk.data.image}`} alt={talk.data.title} loading="lazy" />
+            </a>
+            <div class="talk-body">
+              <p class="talk-meta">
+                <span>{talk.data.venue}</span>
+                <time datetime={talk.data.date.toISOString()}>
+                  {talk.data.date.toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                </time>
+              </p>
+              <h3>
+                <a href={talk.data.href} target="_blank" rel="noopener noreferrer">
+                  {talk.data.title}
+                </a>
+              </h3>
+              <p class="talk-desc">{talk.data.description}</p>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 
-  <section class="section">
-    <h2>Recent writing</h2>
-    <ul class="post-list">
-      {recentPosts.map((post) => (
-        <li>
-          <a href={`/posts/${post.id}/`}>
-            <span class="post-title">{post.data.title}</span>
-            <time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString("en-US", { month: "short", year: "numeric" })}</time>
-          </a>
-        </li>
-      ))}
-    </ul>
-    <a class="section-link" href="/posts/">All posts →</a>
-  </section>
+  <!-- Video Series -->
+  <section class="content-section reveal-on-scroll" aria-labelledby="videos-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <h2 id="videos-heading" class="display-h2">Video series</h2>
+          <p class="section-sub">Conversations on AI engineering and Turkish-language LLM evaluation walkthroughs.</p>
+        </div>
+        <a class="all-link" href="/videos/">Watch all series →</a>
+      </div>
 
-  <section class="section">
-    <h2>Publications</h2>
-    <div class="pub-list">
-      {publications.map((pub) => (
-        <article class="pub-card">
-          <h3>{pub.data.title}</h3>
-          <p class="pub-authors" set:html={pub.data.authors.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")} />
-          <p class="pub-venue">{pub.data.venue}</p>
-          <div class="pub-links">
-            {pub.data.links.map((link) => (
-              <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>
-            ))}
-          </div>
-        </article>
-      ))}
+      <div class="videos-grid">
+        {videos.map((video) => {
+          const isSingle = video.data.kind === "video" || Boolean(video.data.videoId);
+          const anchor = isSingle
+            ? `video-${video.data.videoId}`
+            : `playlist-${video.data.playlistId}`;
+          return (
+            <a class="video-card" href={`/videos/#${anchor}`}>
+              <div class="video-thumb">
+                <img src={video.data.thumbnail} alt={video.data.title} loading="lazy" />
+                <span class="video-kind">{isSingle ? "Video" : "Playlist"}</span>
+                <span class="play-badge" aria-hidden="true">▶</span>
+              </div>
+              <div class="video-info">
+                <h3>{video.data.title}</h3>
+                <p>{video.data.description}</p>
+              </div>
+            </a>
+          );
+        })}
+      </div>
     </div>
-  </section>
-
-  <section class="section">
-    <h2>Videos</h2>
-    <div class="video-grid">
-      {previewVideos.map((video) => (
-        <a class="video-card" href={`/videos/#playlist-${video.data.playlistId}`}>
-          <img src={video.data.thumbnail} alt={video.data.title} loading="lazy" />
-          <span>{video.data.title}</span>
-        </a>
-      ))}
-    </div>
-    <a class="section-link" href="/videos/">All videos →</a>
-  </section>
-
-  <section class="section">
-    <h2>Recent talks</h2>
-    <div class="talk-list">
-      {recentTalks.map((talk) => (
-        <article class="talk-card">
-          <img src={`/${talk.data.image}`} alt={talk.data.title} loading="lazy" />
-          <div>
-            <h3>{talk.data.title}</h3>
-            <p class="talk-meta">{talk.data.venue} · {talk.data.date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</p>
-            <p>{talk.data.description}</p>
-            <a href={talk.data.href} target="_blank" rel="noopener noreferrer">LinkedIn Post</a>
-          </div>
-        </article>
-      ))}
-    </div>
-    <a class="section-link" href="/talks/">All talks →</a>
   </section>
 </BaseLayout>
 
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-bib]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const bib = btn.dataset.copyBib;
+      if (!bib) return;
+      try {
+        await navigator.clipboard.writeText(bib);
+        const orig = btn.textContent;
+        btn.textContent = "Copied BibTeX";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 1800);
+      } catch {
+        // Clipboard unavailable
+      }
+    });
+  });
+</script>
+
 <style>
-  .hero {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 3rem;
-    align-items: center;
-    max-width: 72rem;
+  .container {
+    max-width: 76rem;
     margin: 0 auto;
-    padding: 4rem 1.5rem 3rem;
-    background: var(--hero-glow);
-    min-height: min(88vh, 720px);
+    padding-inline: 1.5rem;
   }
-  .eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--accent);
-    margin: 0 0 0.75rem;
+
+  .display-h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.1rem, 4vw, 3.1rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.65rem;
   }
-  .hero h1 {
-    font-size: clamp(2.5rem, 6vw, 3.75rem);
-    margin: 0 0 1rem;
-    line-height: 1.05;
-  }
-  .lede {
-    font-size: 1.15rem;
-    color: var(--text-muted);
-    max-width: 42ch;
-    margin: 0 0 1.75rem;
-  }
-  .cta-row {
-    display: flex;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-    margin-bottom: 1.5rem;
-  }
-  .btn {
-    display: inline-block;
-    padding: 0.65rem 1.25rem;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 0.95rem;
-  }
-  .btn.primary {
-    background: var(--accent);
-    color: white;
-  }
-  .btn.primary:hover {
-    background: var(--accent-hover);
-    color: white;
-  }
-  .btn.ghost {
-    border: 1px solid var(--accent);
-    color: var(--accent);
-  }
-  .social-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-  .social-row a {
-    font-size: 0.85rem;
-    font-weight: 500;
-    padding: 0.35rem 0.65rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-  }
-  .hero-visual img {
-    width: min(280px, 40vw);
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 50%;
-    border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  }
-  .section {
-    max-width: 72rem;
-    margin: 0 auto;
-    padding: 3rem 1.5rem;
-  }
-  .section h2 {
-    font-size: 1.5rem;
-    margin: 0 0 1.5rem;
-  }
-  .section-link {
-    display: inline-block;
-    margin-top: 1rem;
-    font-weight: 600;
-  }
-  .post-list {
-    list-style: none;
+
+  .section-sub {
     margin: 0;
-    padding: 0;
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    max-width: 56ch;
   }
-  .post-list li a {
+
+  .section-head {
+    margin-bottom: 2rem;
+  }
+
+  .section-head-row {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid var(--border);
-    color: var(--text);
-    text-decoration: none;
+    align-items: flex-end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
   }
-  .post-list li a:hover .post-title {
+
+  .all-link {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
     color: var(--accent);
-  }
-  .post-list time {
-    color: var(--text-muted);
-    font-size: 0.9rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    background: var(--accent-soft);
     white-space: nowrap;
   }
-  .pub-card {
-    padding: 1.25rem 0;
-    border-bottom: 1px solid var(--border);
-    border-left: 3px solid var(--accent);
-    padding-left: 1rem;
-    margin-bottom: 0.5rem;
+
+  .all-link:hover {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
   }
-  .pub-card h3 {
-    font-size: 1.05rem;
-    margin: 0 0 0.4rem;
+
+  /* Studio / Bio Section */
+  .studio-section {
+    padding: clamp(4rem, 8vw, 6.5rem) 0 3.5rem;
+    scroll-margin-top: 4.5rem;
   }
-  .pub-authors, .pub-venue {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    margin: 0 0 0.35rem;
-  }
-  .pub-links a {
-    font-size: 0.8rem;
-    margin-right: 0.5rem;
-    padding: 0.2rem 0.55rem;
-    border: 1px solid var(--accent);
-    border-radius: 4px;
-  }
-  .video-grid {
+
+  .studio-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
-  }
-  .video-card {
-    color: var(--text);
-    text-decoration: none;
-  }
-  .video-card img {
-    width: 100%;
-    aspect-ratio: 16/9;
-    object-fit: cover;
-    border-radius: 8px;
-    margin-bottom: 0.5rem;
-  }
-  .talk-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  .talk-card {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 1.25rem;
+    grid-template-columns: minmax(280px, 430px) 1fr;
+    gap: clamp(2rem, 5vw, 4.5rem);
     align-items: start;
   }
-  .talk-card img {
-    width: 100%;
-    aspect-ratio: 16/9;
-    object-fit: cover;
-    border-radius: 8px;
+
+  .studio-lede {
+    font-size: 1.06rem;
+    line-height: 1.72;
+    color: var(--text-secondary);
+    margin: 0 0 1.85rem;
   }
-  .talk-card h3 {
+
+  .domain-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 1.85rem;
+  }
+
+  .domain-card {
+    padding: 1.1rem 1.15rem;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .domain-card h3 {
     margin: 0 0 0.35rem;
-    font-size: 1.1rem;
+    font-size: 0.96rem;
+    color: var(--text);
   }
+
+  .domain-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.52;
+    color: var(--text-muted);
+  }
+
+  .studio-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .studio-socials a {
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 0.48rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    transition:
+      border-color 0.16s ease,
+      color 0.16s ease,
+      transform 0.16s ease;
+  }
+
+  .studio-socials a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  /* Generic Section Spacing */
+  .content-section {
+    padding: clamp(3rem, 6vw, 4.75rem) 0;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Publications */
+  .pub-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .pub-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.65rem;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.18s ease;
+  }
+
+  .pub-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .pub-venue {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+
+  .pub-card h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.14rem;
+    line-height: 1.38;
+  }
+
+  .pub-authors {
+    margin: 0 0 1.35rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .pub-authors :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .pub-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .pill-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+      border-color 0.16s ease,
+      color 0.16s ease,
+      background 0.16s ease;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .pill-btn.primary {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+    color: var(--accent);
+  }
+
+  .pill-btn.copied {
+    border-color: #10b981;
+    color: #10b981;
+  }
+
+  /* Writing Bento */
+  .writing-bento {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .post-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .post-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+    background: var(--surface-hover);
+  }
+
+  .post-card.is-lead {
+    grid-column: span 2;
+  }
+
+  .post-thumb {
+    aspect-ratio: 21 / 9;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .post-inner {
+    padding: 1.35rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    flex: 1;
+  }
+
+  .post-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--text-muted);
+  }
+
+  .post-tags {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .post-tags span {
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.68rem;
+  }
+
+  .post-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.34;
+    color: var(--text);
+  }
+
+  .post-card.is-lead h3 {
+    font-size: 1.35rem;
+  }
+
+  .post-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  /* Talks Grid */
+  .talks-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .talk-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .talk-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+  }
+
+  .talk-media {
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+
+  .talk-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+
+  .talk-card:hover .talk-media img {
+    transform: scale(1.03);
+  }
+
+  .talk-body {
+    padding: 1.15rem 1.25rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
   .talk-meta {
-    font-size: 0.85rem;
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
     color: var(--text-muted);
-    margin: 0 0 0.5rem;
   }
-  .talk-card p {
-    margin: 0 0 0.5rem;
-    font-size: 0.95rem;
+
+  .talk-body h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.32;
+  }
+
+  .talk-body h3 a {
+    color: var(--text);
+  }
+
+  .talk-body h3 a:hover {
+    color: var(--accent);
+  }
+
+  .talk-desc {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* Videos */
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+
+  .video-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .video-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  .video-thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+
+  .video-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .video-kind {
+    position: absolute;
+    left: 0.85rem;
+    top: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(8, 13, 19, 0.78);
+    color: #f3efe6;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+  }
+
+  .play-badge {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: rgba(8, 13, 19, 0.78);
+    color: #f3efe6;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    font-size: 0.9rem;
+  }
+
+  .video-info {
+    padding: 1.25rem 1.35rem 1.4rem;
+  }
+
+  .video-info h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.12rem;
+  }
+
+  .video-info p {
+    margin: 0;
+    font-size: 0.9rem;
     color: var(--text-muted);
   }
-  @media (max-width: 768px) {
-    .hero {
+
+  @media (max-width: 980px) {
+    .studio-grid {
       grid-template-columns: 1fr;
-      text-align: center;
-      min-height: auto;
-      padding-top: 2.5rem;
     }
-    .lede { margin-inline: auto; }
-    .cta-row, .social-row { justify-content: center; }
-    .hero-visual { order: -1; }
-    .hero-visual img { width: 180px; margin: 0 auto; }
-    .talk-card { grid-template-columns: 1fr; }
+    .studio-visual {
+      display: flex;
+      justify-content: center;
+    }
+    .writing-bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .post-card.is-lead {
+      grid-column: span 2;
+    }
+    .talks-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .domain-grid,
+    .pub-grid,
+    .writing-bento,
+    .talks-grid,
+    .videos-grid {
+      grid-template-columns: 1fr;
+    }
+    .post-card.is-lead {
+      grid-column: span 1;
+    }
   }
 </style>

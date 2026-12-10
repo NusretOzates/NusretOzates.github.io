@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import ProseLayout from "../../layouts/ProseLayout.astro";
+import { extractPostMeta } from "../../utils/postMeta";
 
 export async function getStaticPaths() {
   const notes = await getCollection("notes");
@@ -11,9 +12,20 @@ export async function getStaticPaths() {
 }
 
 const { note } = Astro.props;
-const { Content } = await render(note);
+const { Content, headings } = await render(note);
+const meta = extractPostMeta(note.body, note.data.description);
 ---
 
-<ProseLayout title={note.data.title} date={note.data.date} categories={note.data.categories}>
+<ProseLayout
+  title={note.data.title}
+  description={meta.excerpt}
+  date={note.data.date}
+  categories={note.data.categories}
+  headings={headings}
+  readingTime={meta.readingTime}
+  wordCount={meta.wordCount}
+  backHref="/notes/"
+  backLabel="All notes"
+>
   <Content />
 </ProseLayout>

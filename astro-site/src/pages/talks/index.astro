@@ -6,7 +6,10 @@ const talks = (await getCollection("talks")).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
-const talksByYear = talks.reduce<Map<number, typeof talks>>((groups, talk) => {
+const featuredTalk = talks[0];
+const archiveTalks = talks.slice(1);
+
+const talksByYear = archiveTalks.reduce<Map<number, typeof talks>>((groups, talk) => {
   const year = talk.data.date.getFullYear();
   const bucket = groups.get(year) ?? [];
   bucket.push(talk);
@@ -14,205 +17,621 @@ const talksByYear = talks.reduce<Map<number, typeof talks>>((groups, talk) => {
   return groups;
 }, new Map());
 
-const years = [...talksByYear.keys()].sort((a, b) => b - a);
+const allYears = [...new Set(talks.map((t) => t.data.date.getFullYear()))].sort((a, b) => b - a);
+const archiveYears = [...talksByYear.keys()].sort((a, b) => b - a);
+const uniqueVenues = new Set(talks.map((t) => t.data.venue)).size;
 
 const dateFmt = new Intl.DateTimeFormat("en-US", {
-  month: "long",
+  month: "short",
   day: "numeric",
   year: "numeric",
 });
 ---
 
-<BaseLayout title="Talks" description="Conference talks and meetups.">
-  <div class="page">
-    <header>
-      <h1>Talks</h1>
-      <p>Conference talks, meetups, and community sessions.</p>
-      <nav class="year-nav" aria-label="Jump to year">
-        {years.map((year) => (
-          <a href={`#year-${year}`}>{year}</a>
-        ))}
-      </nav>
-    </header>
+<BaseLayout title="Talks" description="Conference talks, university workshops, and open-source AI meetups.">
+  <!-- Stage Hero Header -->
+  <section class="talks-hero">
+    <div class="talks-hero-bg" aria-hidden="true"></div>
+    <div class="talks-hero-inner">
+      <div class="talks-hero-copy">
+        <h1>On Stage & In Community</h1>
+        <p class="talks-lede">
+          Keynotes, technical workshops, and open-source meetups on LLMs, AI agents, medical imaging, and MLOps across summits and universities.
+        </p>
+        <p class="talks-stats">
+          {talks.length} Sessions · {uniqueVenues} Venues · {allYears[allYears.length - 1]}–{allYears[0]}
+        </p>
+      </div>
+      <a class="invite-cta" href="mailto:m.nusret.ozates@gmail.com?subject=Speaking%20Invitation">
+        Invite me to speak →
+      </a>
+    </div>
+  </section>
 
-    {years.map((year) => (
-      <section class="year-group" id={`year-${year}`} aria-labelledby={`year-heading-${year}`}>
-        <h2 class="year-heading" id={`year-heading-${year}`}>{year}</h2>
-        <ul class="talk-list">
-          {talksByYear.get(year)!.map((talk) => (
-            <li>
-              <article class="talk-card">
-                <a class="talk-thumb" href={talk.data.href} target="_blank" rel="noopener noreferrer">
-                  <img src={`/${talk.data.image}`} alt="" loading="lazy" />
-                </a>
-                <div class="talk-body">
-                  <h3>
-                    <a href={talk.data.href} target="_blank" rel="noopener noreferrer">
-                      {talk.data.title}
-                    </a>
-                  </h3>
-                  <p class="meta">
-                    {talk.data.venue} · {dateFmt.format(talk.data.date)}
-                  </p>
-                  <p class="description">{talk.data.description}</p>
-                  <a class="talk-link" href={talk.data.href} target="_blank" rel="noopener noreferrer">
-                    LinkedIn Post
+  <div class="talks-shell">
+    <!-- Year Filter Pills + Instant Venue/Topic Filter -->
+    <div class="talks-toolbar">
+      <div class="year-pills" id="talk-year-filters" role="group" aria-label="Filter talks by year">
+        <button type="button" class="year-pill active" data-year="all">
+          All <span>{talks.length}</span>
+        </button>
+        {allYears.map((y) => {
+          const cnt = talks.filter((t) => t.data.date.getFullYear() === y).length;
+          return (
+            <button type="button" class="year-pill" data-year={String(y)}>
+              {y} <span>{cnt}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div class="talk-search-wrap">
+        <input
+          type="search"
+          id="talk-filter-input"
+          placeholder="Search venue, city, or topic…"
+          aria-label="Filter talks"
+        />
+      </div>
+    </div>
+
+    <!-- Flagship Latest Talk Spotlight -->
+    {featuredTalk && (
+      <article
+        id="featured-talk"
+        class="stage-spotlight"
+        data-year={String(featuredTalk.data.date.getFullYear())}
+        data-search={`${featuredTalk.data.title} ${featuredTalk.data.venue} ${featuredTalk.data.description}`.toLowerCase()}
+      >
+        <a
+          class="spotlight-media"
+          href={featuredTalk.data.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src={`/${featuredTalk.data.image}`} alt={featuredTalk.data.title} loading="eager" />
+        </a>
+        <div class="spotlight-body">
+          <div class="spotlight-meta">
+            <span class="venue-badge">{featuredTalk.data.venue}</span>
+            <time datetime={featuredTalk.data.date.toISOString()}>
+              {dateFmt.format(featuredTalk.data.date)}
+            </time>
+          </div>
+          <h2>
+            <a href={featuredTalk.data.href} target="_blank" rel="noopener noreferrer">
+              {featuredTalk.data.title}
+            </a>
+          </h2>
+          <p class="spotlight-desc">{featuredTalk.data.description}</p>
+          <a
+            class="spotlight-cta"
+            href={featuredTalk.data.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read session recap on LinkedIn ↗
+          </a>
+        </div>
+      </article>
+    )}
+
+    <!-- Sticky Left-Rail Editorial Timeline by Year -->
+    <div class="timeline-groups">
+      {archiveYears.map((year) => {
+        const items = talksByYear.get(year)!;
+        return (
+          <section class="year-timeline" data-year-group={String(year)} aria-labelledby={`year-h-${year}`}>
+            <div class="year-rail">
+              <div class="year-sticky">
+                <h2 id={`year-h-${year}`}>{year}</h2>
+                <p>{items.length} {items.length === 1 ? "session" : "sessions"}</p>
+              </div>
+            </div>
+
+            <div class="year-cards">
+              {items.map((talk) => (
+                <article
+                  class="timeline-card"
+                  data-year={String(year)}
+                  data-search={`${talk.data.title} ${talk.data.venue} ${talk.data.description}`.toLowerCase()}
+                >
+                  <a
+                    class="tc-media"
+                    href={talk.data.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <img src={`/${talk.data.image}`} alt={talk.data.title} loading="lazy" />
                   </a>
-                </div>
-              </article>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+                  <div class="tc-body">
+                    <div class="tc-meta">
+                      <span class="tc-venue">{talk.data.venue}</span>
+                      <time datetime={talk.data.date.toISOString()}>
+                        {dateFmt.format(talk.data.date)}
+                      </time>
+                    </div>
+                    <h3>
+                      <a href={talk.data.href} target="_blank" rel="noopener noreferrer">
+                        {talk.data.title}
+                      </a>
+                    </h3>
+                    <p class="tc-desc">{talk.data.description}</p>
+                    <a
+                      class="tc-link"
+                      href={talk.data.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      LinkedIn recap ↗
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+
+    <p class="empty-state" id="talks-empty" hidden>
+      No talks match that filter.
+    </p>
   </div>
 </BaseLayout>
 
+<script>
+  const yearBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("#talk-year-filters .year-pill"));
+  const input = document.getElementById("talk-filter-input") as HTMLInputElement | null;
+  const featured = document.getElementById("featured-talk");
+  const cards = Array.from(document.querySelectorAll<HTMLElement>(".timeline-card"));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>("[data-year-group]"));
+  const emptyEl = document.getElementById("talks-empty");
+
+  let activeYear = "all";
+
+  const matches = (el: HTMLElement, q: string) => {
+    const yearOk = activeYear === "all" || el.dataset.year === activeYear;
+    const qOk = !q || (el.dataset.search ?? "").includes(q);
+    return yearOk && qOk;
+  };
+
+  const apply = () => {
+    const q = (input?.value ?? "").trim().toLowerCase();
+    yearBtns.forEach((b) => b.classList.toggle("active", b.dataset.year === activeYear));
+
+    let totalVisible = 0;
+
+    if (featured) {
+      const ok = matches(featured, q);
+      featured.classList.toggle("hidden", !ok);
+      if (ok) totalVisible++;
+    }
+
+    cards.forEach((c) => {
+      const ok = matches(c, q);
+      c.classList.toggle("hidden", !ok);
+      if (ok) totalVisible++;
+    });
+
+    groups.forEach((g) => {
+      const hasVisible = g.querySelectorAll(".timeline-card:not(.hidden)").length > 0;
+      g.hidden = !hasVisible;
+    });
+
+    if (emptyEl) emptyEl.hidden = totalVisible > 0;
+  };
+
+  yearBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeYear = btn.dataset.year ?? "all";
+      apply();
+    });
+  });
+
+  input?.addEventListener("input", apply);
+  apply();
+</script>
+
 <style>
-  .page {
-    max-width: 52rem;
+  .talks-hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .talks-hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 65% 100% at 85% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 65%),
+      radial-gradient(ellipse 60% 90% at 10% 100%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+
+  .talks-hero-inner {
+    position: relative;
+    max-width: 76rem;
     margin: 0 auto;
-    padding: 2.5rem 1.5rem 4rem;
-  }
-
-  header h1 {
-    margin: 0 0 0.35rem;
-    font-size: 2rem;
-  }
-
-  header > p {
-    color: var(--text-muted);
-    margin: 0 0 1.25rem;
-  }
-
-  .year-nav {
+    padding: clamp(3rem, 6vw, 4.75rem) 1.5rem clamp(2.25rem, 4vw, 3.25rem);
     display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
     flex-wrap: wrap;
-    gap: 0.5rem;
+  }
+
+  .talks-hero h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.8rem, 6vw, 4.4rem);
+    line-height: 1.02;
+    margin: 0 0 0.9rem;
+  }
+
+  .talks-lede {
+    margin: 0 0 1.2rem;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    max-width: 56ch;
+  }
+
+  .talks-stats {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .invite-cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.72rem 1.3rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .invite-cta:hover {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .talks-shell {
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 2.25rem 1.5rem 5rem;
+  }
+
+  .talks-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
     margin-bottom: 2rem;
   }
 
-  .year-nav a {
-    padding: 0.35rem 0.75rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    text-decoration: none;
-    transition:
-      color 0.15s,
-      border-color 0.15s,
-      background 0.15s;
-  }
-
-  .year-nav a:hover {
-    color: var(--accent);
-    border-color: var(--accent);
-    background: var(--accent-muted);
-  }
-
-  .year-group {
-    scroll-margin-top: 5rem;
-  }
-
-  .year-group + .year-group {
-    margin-top: 2.5rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border);
-  }
-
-  .year-heading {
-    margin: 0 0 1rem;
-    font-size: 1.35rem;
-    font-family: var(--font-heading);
-    color: var(--text-muted);
-  }
-
-  .talk-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .year-pills {
     display: flex;
-    flex-direction: column;
-    gap: 0;
+    flex-wrap: wrap;
+    gap: 0.45rem;
   }
 
-  .talk-list li + li .talk-card {
-    border-top: 1px solid var(--border);
+  .year-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    padding: 0.42rem 0.9rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    transition:
+      border-color 0.16s ease,
+      color 0.16s ease,
+      background 0.16s ease;
   }
 
-  .talk-card {
-    display: grid;
-    grid-template-columns: 7.5rem 1fr;
-    gap: 1rem;
-    padding: 1rem 0;
-    align-items: start;
+  .year-pill span {
+    font-size: 0.68rem;
+    opacity: 0.7;
   }
 
-  .talk-thumb {
-    display: block;
-    border-radius: 6px;
-    overflow: hidden;
-    line-height: 0;
+  .year-pill:hover,
+  .year-pill.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: var(--gold-soft);
   }
 
-  .talk-thumb img {
+  .talk-search-wrap {
+    flex: 1;
+    max-width: 340px;
+    min-width: 220px;
+  }
+
+  .talk-search-wrap input {
     width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    transition: transform 0.2s;
+    padding: 0.62rem 0.95rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
   }
 
-  .talk-thumb:hover img {
+  .talk-search-wrap input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .talk-search-wrap input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  /* Flagship Latest Stage Spotlight */
+  .stage-spotlight {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.12fr) 1fr;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    margin-bottom: 3rem;
+  }
+
+  .stage-spotlight.hidden {
+    display: none;
+  }
+
+  .spotlight-media {
+    display: block;
+    min-height: 310px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+  }
+
+  .spotlight-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+  }
+
+  .stage-spotlight:hover .spotlight-media img {
     transform: scale(1.03);
   }
 
-  .talk-body h3 {
-    margin: 0 0 0.2rem;
-    font-size: 1.05rem;
-    line-height: 1.35;
+  .spotlight-body {
+    padding: clamp(1.5rem, 3.2vw, 2.4rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.9rem;
   }
 
-  .talk-body h3 a {
+  .spotlight-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .venue-badge {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+
+  .spotlight-body h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+    line-height: 1.08;
+    margin: 0;
+  }
+
+  .spotlight-body h2 a {
     color: var(--text);
-    text-decoration: none;
   }
 
-  .talk-body h3 a:hover {
+  .spotlight-body h2 a:hover {
     color: var(--accent);
   }
 
-  .meta {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    margin: 0 0 0.35rem;
+  .spotlight-desc {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.62;
+    color: var(--text-secondary);
   }
 
-  .description {
-    margin: 0 0 0.5rem;
+  .spotlight-cta {
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  /* Sticky Left-Rail Year Timeline */
+  .year-timeline {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 2.25rem;
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .year-timeline[hidden] {
+    display: none;
+  }
+
+  .year-sticky {
+    position: sticky;
+    top: 5.5rem;
+  }
+
+  .year-sticky h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 2.85rem;
+    line-height: 1;
+    color: var(--gold);
+    margin: 0 0 0.4rem;
+  }
+
+  .year-sticky p {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
     color: var(--text-muted);
-    font-size: 0.9rem;
-    line-height: 1.45;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+  }
+
+  .year-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--border);
+  }
+
+  .timeline-card {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition:
+      transform 0.18s ease,
+      border-color 0.18s ease,
+      background 0.18s ease;
+  }
+
+  .timeline-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+  }
+
+  .timeline-card.hidden {
+    display: none;
+  }
+
+  .tc-media {
+    display: block;
+    background: var(--bg-elevated);
     overflow: hidden;
   }
 
-  .talk-link {
-    font-size: 0.85rem;
+  .tc-media img {
+    width: 100%;
+    height: 100%;
+    min-height: 168px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+
+  .timeline-card:hover .tc-media img {
+    transform: scale(1.04);
+  }
+
+  .tc-body {
+    padding: 1.2rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .tc-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--text-muted);
+  }
+
+  .tc-venue {
+    color: var(--accent);
     font-weight: 500;
   }
 
-  @media (max-width: 640px) {
-    .talk-card {
-      grid-template-columns: 5.5rem 1fr;
-      gap: 0.75rem;
-    }
+  .tc-body h3 {
+    margin: 0;
+    font-size: 1.14rem;
+    line-height: 1.3;
+  }
 
-    .description {
-      -webkit-line-clamp: 3;
+  .tc-body h3 a {
+    color: var(--text);
+  }
+
+  .tc-body h3 a:hover {
+    color: var(--accent);
+  }
+
+  .tc-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.56;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .tc-link {
+    margin-top: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3.5rem 1rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 960px) {
+    .stage-spotlight {
+      grid-template-columns: 1fr;
+    }
+    .year-timeline {
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+    .year-cards {
+      padding-left: 0;
+      border-left: none;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .timeline-card {
+      grid-template-columns: 1fr;
+    }
+    .tc-media img {
+      aspect-ratio: 16 / 9;
+      height: auto;
     }
   }
 </style>

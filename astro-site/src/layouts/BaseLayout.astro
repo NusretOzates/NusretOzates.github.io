@@ -10,26 +10,40 @@ import SiteFooter from "../components/SiteFooter.astro";
 interface Props {
   title: string;
   description?: string;
+  overlayHeader?: boolean;
 }
 
-const { title, description = "Machine Learning Engineer — NLP, medical imaging, MLOps." } = Astro.props;
+const {
+  title,
+  description = "Machine Learning Engineer — NLP, medical imaging, AI agents, and MLOps.",
+  overlayHeader = false,
+} = Astro.props;
 const fullTitle = title === "Nusret Özateş" ? title : `${title} · Nusret Özateş`;
 const gaId = import.meta.env.PUBLIC_GA_ID ?? "G-FVW7859HWV";
 const enableAnalytics = import.meta.env.PROD && Boolean(gaId);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
     <title>{fullTitle}</title>
     <script is:inline>
       const stored = localStorage.getItem("theme");
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (stored === "dark" || (!stored && prefersDark)) document.documentElement.dataset.theme = "dark";
+      if (stored === "light" || stored === "dark") {
+        document.documentElement.dataset.theme = stored;
+      } else {
+        document.documentElement.dataset.theme = "dark";
+      }
     </script>
     {
       enableAnalytics && (
@@ -51,10 +65,238 @@ const enableAnalytics = import.meta.env.PROD && Boolean(gaId);
     }
   </head>
   <body>
-    <SiteHeader />
+    <SiteHeader overlay={overlayHeader} />
     <main>
       <slot />
     </main>
     <SiteFooter />
+
+    <!-- Global Command Palette Search Modal (Modern Web Guidance: closedby="any" + Safari fallback) -->
+    <dialog id="search-dialog" class="cmd-dialog" closedby="any" aria-labelledby="search-dialog-title">
+      <div class="cmd-shell">
+        <div class="cmd-bar">
+          <span id="search-dialog-title" class="cmd-title">Search writing & notes</span>
+          <button type="button" class="cmd-close" data-close-dialog aria-label="Close search">
+            Esc
+          </button>
+        </div>
+        <div class="cmd-body">
+          <div id="cmd-pagefind"></div>
+          <p id="cmd-search-fallback" class="cmd-fallback" hidden>
+            Full-text index loads after build. Browse directly:
+          </p>
+          <div class="cmd-quick">
+            <a href="/posts/">All Articles</a>
+            <a href="/talks/">Conference Talks</a>
+            <a href="/videos/">YouTube Series</a>
+            <a href="/notes/">Quick Notes</a>
+            <a href="/search/">Full Search Page</a>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script is:inline>
+      (() => {
+        const dialog = document.getElementById("search-dialog");
+        if (!dialog) return;
+
+        let supportsDisplayTransition;
+        function canTransitionDisplay() {
+          if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+          if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+            return false;
+          }
+          const probe = document.createElement("div");
+          probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+          document.body.appendChild(probe);
+          getComputedStyle(probe).display;
+          probe.style.display = "none";
+          supportsDisplayTransition = getComputedStyle(probe).display === "block";
+          probe.remove();
+          return supportsDisplayTransition;
+        }
+
+        function supportsTopLayerExit() {
+          return window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay();
+        }
+
+        async function closeDialogAnimated() {
+          if (!dialog.open) return;
+          if (!supportsTopLayerExit()) {
+            dialog.setAttribute("data-closing", "");
+            const anims = dialog.getAnimations({ subtree: true });
+            if (anims.length > 0) {
+              await Promise.race([
+                Promise.allSettled(anims.map((a) => a.finished)),
+                new Promise((r) => setTimeout(r, 400)),
+              ]);
+            }
+            if (!dialog.hasAttribute("data-closing")) return;
+            dialog.removeAttribute("data-closing");
+          }
+          dialog.close();
+        }
+
+        let pfLoaded = false;
+        async function ensurePagefind() {
+          if (pfLoaded) return;
+          pfLoaded = true;
+          const fallback = document.getElementById("cmd-search-fallback");
+          try {
+            const res = await fetch("/pagefind/pagefind-ui.js", { method: "HEAD" });
+            if (!res.ok) {
+              if (fallback) fallback.hidden = false;
+              return;
+            }
+            if (!document.querySelector('link[href="/pagefind/pagefind-ui.css"]')) {
+              const link = document.createElement("link");
+              link.rel = "stylesheet";
+              link.href = "/pagefind/pagefind-ui.css";
+              document.head.appendChild(link);
+            }
+            if (typeof window.PagefindUI === "undefined") {
+              await new Promise((resolve, reject) => {
+                const s = document.createElement("script");
+                s.src = "/pagefind/pagefind-ui.js";
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+              });
+            }
+            if (typeof window.PagefindUI !== "undefined") {
+              new window.PagefindUI({
+                element: "#cmd-pagefind",
+                showImages: false,
+                resetStyles: false,
+              });
+              setTimeout(() => {
+                dialog.querySelector("input")?.focus();
+              }, 60);
+            }
+          } catch {
+            if (fallback) fallback.hidden = false;
+          }
+        }
+
+        function openSearchDialog() {
+          if (!dialog.open) {
+            dialog.removeAttribute("data-closing");
+            dialog.showModal();
+            ensurePagefind();
+            setTimeout(() => dialog.querySelector("input")?.focus(), 40);
+          }
+        }
+
+        document.querySelectorAll("[data-open-search]").forEach((btn) => {
+          btn.addEventListener("click", openSearchDialog);
+        });
+        dialog.querySelector("[data-close-dialog]")?.addEventListener("click", closeDialogAnimated);
+
+        dialog.addEventListener("cancel", (e) => {
+          e.preventDefault();
+          closeDialogAnimated();
+        });
+
+        // Safari fallback for closedby="any"
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+          dialog.addEventListener("click", (event) => {
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            const inside =
+              rect.top <= event.clientY &&
+              event.clientY <= rect.top + rect.height &&
+              rect.left <= event.clientX &&
+              event.clientX <= rect.left + rect.width;
+            if (!inside) closeDialogAnimated();
+          });
+        }
+
+        window.addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            if (dialog.open) closeDialogAnimated();
+            else openSearchDialog();
+          }
+        });
+      })();
+    </script>
   </body>
 </html>
+
+<style is:global>
+  .cmd-shell {
+    display: flex;
+    flex-direction: column;
+    max-height: min(76vh, 620px);
+  }
+  .cmd-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmd-title {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .cmd-close {
+    appearance: none;
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.25rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+  .cmd-close:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .cmd-body {
+    padding: 1.15rem 1.2rem 1.35rem;
+    overflow-y: auto;
+  }
+  .cmd-fallback {
+    margin: 0 0 0.85rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .cmd-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .cmd-quick a {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .cmd-quick a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  #cmd-pagefind .pagefind-ui {
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--text);
+    --pagefind-ui-background: var(--surface);
+    --pagefind-ui-border: var(--border-strong);
+    --pagefind-ui-font: var(--font-body);
+  }
+  #cmd-pagefind .pagefind-ui__search-input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+</style>

@@ -42,7 +42,9 @@ const videos = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    playlistId: z.string(),
+    kind: z.enum(["playlist", "video"]).default("playlist"),
+    playlistId: z.string().optional(),
+    videoId: z.string().optional(),
     href: z.string().url(),
     thumbnail: z.string().url(),
   }),

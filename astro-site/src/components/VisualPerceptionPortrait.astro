@@ -1,0 +1,622 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className = "" } = Astro.props;
+---
+
+<div class:list={["vp-studio", className]} data-vp-studio>
+  <div class="vp-frame" data-vp-frame>
+    <img
+      class="vp-fallback"
+      src="/profile.jpeg"
+      alt="Nusret Özateş"
+      width="800"
+      height="800"
+      loading="eager"
+      decoding="sync"
+    />
+    <canvas
+      class="vp-canvas"
+      data-vp-canvas
+      width="800"
+      height="800"
+      aria-label="Interactive 2.5D relit portrait of Nusret Özateş powered by Nano Banana 3 surface normals, depth, and segmentation maps"
+    ></canvas>
+
+    <div class="vp-hud-top" aria-hidden="true">
+      <span class="vp-chip" data-vp-readout>Relit 2.5D</span>
+      <span class="vp-chip vp-chip-subtle" data-vp-part hidden></span>
+    </div>
+
+    <div class="vp-legend" data-vp-legend hidden>
+      <span><i style="--swatch:#22D3EE"></i>Head</span>
+      <span><i style="--swatch:#3B82F6"></i>Shirt</span>
+      <span><i style="--swatch:#F59E0B"></i>Arms</span>
+      <span><i style="--swatch:#10B981"></i>Table</span>
+      <span><i style="--swatch:#8B5CF6"></i>Bench</span>
+    </div>
+  </div>
+
+  <div class="vp-controls" role="tablist" aria-label="Portrait visual perception passes">
+    <button type="button" role="tab" aria-selected="true" class="vp-tab active" data-vp-mode="0">
+      Relit 2.5D
+    </button>
+    <button type="button" role="tab" aria-selected="false" class="vp-tab" data-vp-mode="1">
+      Normals
+    </button>
+    <button type="button" role="tab" aria-selected="false" class="vp-tab" data-vp-mode="2">
+      Depth
+    </button>
+    <button type="button" role="tab" aria-selected="false" class="vp-tab" data-vp-mode="3">
+      Segment
+    </button>
+  </div>
+  <p class="vp-caption">
+    Move pointer across portrait to relight in real time · 3D normal, metric depth, and segmentation maps by Nano Banana 3
+  </p>
+</div>
+
+<script>
+  const studios = document.querySelectorAll<HTMLElement>("[data-vp-studio]");
+
+  const VERT_SRC = `#version 300 es
+    in vec2 a_pos;
+    out vec2 v_uv;
+    void main() {
+      v_uv = a_pos * 0.5 + 0.5;
+      v_uv.y = 1.0 - v_uv.y;
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  `;
+
+  // Uses official Google DeepMind Nano Banana 3 normal contract:
+  // +x right, +y up, +z toward viewer -> R=(1-nx)/2, G=(1+ny)/2, B=(1+nz)/2
+  // Decoded as N = normalize(vec3(-raw.r, raw.g, raw.b))
+  const FRAG_SRC = `#version 300 es
+    precision highp float;
+
+    in vec2 v_uv;
+    out vec4 outColor;
+
+    uniform sampler2D u_albedo;
+    uniform sampler2D u_normal;
+    uniform sampler2D u_depth;
+    uniform sampler2D u_segment;
+
+    uniform vec2 u_pointer;     // normalized [-1, 1] x right, y up
+    uniform vec2 u_parallax;    // smoothed pointer parallax [-1, 1]
+    uniform float u_mode;       // 0=relit, 1=normals, 2=depth, 3=segment
+    uniform float u_hover;      // 0..1 active interaction intensity
+    uniform float u_time;       // seconds
+    uniform float u_reduced;    // 1.0 if prefers-reduced-motion
+
+    vec3 decodeNormal(vec2 uv) {
+      vec3 raw = texture(u_normal, uv).rgb * 2.0 - 1.0;
+      return normalize(vec3(-raw.r, raw.g, raw.b) + vec3(0.0, 0.0, 1e-4));
+    }
+
+    // Perceptually rich scientific twilight-teal-to-warm-gold depth ramp
+    vec3 depthRamp(float d) {
+      vec3 c0 = vec3(0.039, 0.075, 0.125); // deep obsidian navy
+      vec3 c1 = vec3(0.075, 0.290, 0.400); // Aegean teal
+      vec3 c2 = vec3(0.145, 0.650, 0.720); // luminous cyan
+      vec3 c3 = vec3(0.890, 0.700, 0.400); // warm gold
+      vec3 c4 = vec3(0.975, 0.945, 0.875); // warm ivory
+      if (d < 0.25) return mix(c0, c1, d * 4.0);
+      if (d < 0.55) return mix(c1, c2, (d - 0.25) / 0.30);
+      if (d < 0.82) return mix(c2, c3, (d - 0.55) / 0.27);
+      return mix(c3, c4, (d - 0.82) / 0.18);
+    }
+
+    void main() {
+      // Discontinuity-clamped 2.5D depth parallax
+      float baseDepth = texture(u_depth, v_uv).r;
+      float pxStrength = (1.0 - u_reduced) * 0.018;
+      vec2 offset = vec2(u_parallax.x, -u_parallax.y) * (baseDepth - 0.45) * pxStrength;
+      vec2 uv = clamp(v_uv - offset, 0.002, 0.998);
+
+      // Guard against silhouette flying-pixel smear by checking depth discontinuity
+      float shiftedDepth = texture(u_depth, uv).r;
+      if (abs(shiftedDepth - baseDepth) > 0.22) {
+        uv = v_uv;
+      }
+
+      vec3 albedo = texture(u_albedo, uv).rgb;
+      vec3 N = decodeNormal(uv);
+      float depth = texture(u_depth, uv).r;
+      vec3 seg = texture(u_segment, uv).rgb;
+
+      if (u_mode > 2.5) {
+        // Segment mode: crisp semantic map blended lightly with subtle edge shading from normals
+        float rim = clamp(1.0 - max(N.z, 0.0), 0.0, 1.0);
+        vec3 col = mix(seg, seg * (0.85 + 0.35 * N.z) + vec3(0.08) * rim, 0.22);
+        outColor = vec4(col, 1.0);
+        return;
+      }
+
+      if (u_mode > 1.5) {
+        // Depth mode: metric depth heatmap with gentle contour lines
+        vec3 dCol = depthRamp(depth);
+        float contour = smoothstep(0.04, 0.0, abs(fract(depth * 14.0) - 0.5));
+        dCol = mix(dCol, dCol + vec3(0.14), contour * 0.28);
+        outColor = vec4(dCol, 1.0);
+        return;
+      }
+
+      if (u_mode > 0.5) {
+        // Normals mode: official RGB visualization + subtle specular glint from live light
+        vec3 rawVis = texture(u_normal, uv).rgb;
+        vec3 L = normalize(vec3(u_pointer.x * 0.85, u_pointer.y * 0.85, 0.72));
+        float spec = pow(max(dot(N, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 28.0);
+        outColor = vec4(rawVis + vec3(spec * 0.22), 1.0);
+        return;
+      }
+
+      // Mode 0: Real-Time 2.5D Studio Softbox Relighting (flattering, highlight-safe)
+      vec3 P = vec3(uv.x * 2.0 - 1.0, (1.0 - uv.y) * 2.0 - 1.0, depth * 0.55);
+
+      // Wide studio softbox key light (further Z prevents harsh close-flashlight hotspots)
+      vec3 keyPos = vec3(u_pointer.x * 1.25, u_pointer.y * 1.15, 1.45);
+      vec3 toKey = keyPos - P;
+      float keyDist = length(toKey);
+      vec3 L_key = toKey / max(keyDist, 1e-4);
+      float atten = 1.0 / (0.85 + 0.24 * keyDist * keyDist);
+
+      // Gentle depth-buffer contact shadow (softened to avoid harsh dark creases)
+      float shadow = 1.0;
+      vec2 rayStep = vec2(L_key.x, -L_key.y) * 0.011;
+      for (int i = 1; i <= 5; i++) {
+        vec2 sUv = uv + rayStep * float(i);
+        if (sUv.x < 0.0 || sUv.x > 1.0 || sUv.y < 0.0 || sUv.y > 1.0) break;
+        float sampleD = texture(u_depth, sUv).r;
+        float expectedD = depth + L_key.z * 0.036 * float(i);
+        if (sampleD > expectedD + 0.045) {
+          shadow -= 0.045;
+        }
+      }
+      shadow = clamp(shadow, 0.78, 1.0);
+
+      // Softbox wrap diffuse (flattering skin rolloff, no harsh black cutoffs)
+      float rawNdotL = dot(N, L_key);
+      float wrapDiffuse = clamp((rawNdotL + 0.35) / 1.35, 0.0, 1.0);
+      wrapDiffuse = pow(wrapDiffuse, 1.15);
+
+      vec3 V = vec3(0.0, 0.0, 1.0);
+      vec3 H = normalize(L_key + V);
+      float spec = pow(max(dot(N, H), 0.0), 42.0);
+
+      // Subtle cool Aegean teal rim accent opposing the key light
+      vec3 L_rim = normalize(vec3(-u_pointer.x * 0.85, 0.38 - u_pointer.y * 0.35, 0.42));
+      float rimWrap = max(dot(N, L_rim), 0.0);
+      float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+      vec3 keyColor = vec3(1.00, 0.96, 0.90);   // neutral-warm studio softbox
+      vec3 rimColor = vec3(0.20, 0.78, 0.86);   // Aegean teal rim
+
+      // Soft highlight-preserving relit pass (never clips bright skin pixels)
+      vec3 lit = albedo * (0.58 + 0.56 * wrapDiffuse * atten * shadow) * mix(vec3(1.0), keyColor, 0.35)
+        + keyColor * (spec * atten * shadow * 0.065)
+        + rimColor * (rimWrap * fresnel * 0.28);
+      // Soft shoulder rolloff so bright cheeks never blow out to pure white
+      lit = lit / (1.0 + max(lit - 0.82, 0.0) * 0.55);
+
+      // At rest: stay 92% true to your natural flattering portrait; ramp smoothly on hover
+      float relightMix = mix(0.08, 0.62, u_hover);
+      vec3 finalCol = mix(albedo, lit, relightMix);
+
+      // Subtle gallery vignette
+      float vig = smoothstep(1.48, 0.56, length(v_uv - 0.5) * 1.45);
+      finalCol *= mix(0.93, 1.0, vig);
+
+      outColor = vec4(finalCol, 1.0);
+    }
+  `;
+
+  function compileShader(gl: WebGL2RenderingContext, type: number, src: string) {
+    const sh = gl.createShader(type);
+    if (!sh) return null;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.warn(gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+
+  function loadTexture(gl: WebGL2RenderingContext, unit: number, url: string, nearest = false): Promise<WebGLTexture | null> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const tex = gl.createTexture();
+        if (!tex) return resolve(null);
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, nearest ? gl.NEAREST : gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, nearest ? gl.NEAREST : gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        resolve(tex);
+      };
+      img.onerror = () => resolve(null);
+      img.src = url;
+    });
+  }
+
+  // Classify semantic part under cursor by matching nearest NB3 flat-color palette entry
+  const SEG_PALETTE: Array<{ name: string; rgb: [number, number, number] }> = [
+    { name: "Head & Face", rgb: [34, 211, 238] },
+    { name: "Shirt", rgb: [59, 130, 246] },
+    { name: "Arms", rgb: [245, 158, 11] },
+    { name: "Marble Table", rgb: [16, 185, 129] },
+    { name: "Bench & Trim", rgb: [139, 92, 246] },
+    { name: "Background Wall", rgb: [0, 0, 0] },
+  ];
+
+  function classifySegment(r: number, g: number, b: number): string {
+    let best = SEG_PALETTE[0].name;
+    let bestDist = Infinity;
+    for (const p of SEG_PALETTE) {
+      const dr = r - p.rgb[0];
+      const dg = g - p.rgb[1];
+      const db = b - p.rgb[2];
+      const d = dr * dr + dg * dg + db * db;
+      if (d < bestDist) {
+        bestDist = d;
+        best = p.name;
+      }
+    }
+    return best;
+  }
+
+  const MODE_LABELS = ["Relit 2.5D", "3D Surface Normals", "Metric Depth", "Semantic Segments"];
+  const FALLBACK_SRCS = [
+    "/profile.jpeg",
+    "/assets/nb3/profile-normals.webp",
+    "/assets/nb3/profile-depth.webp",
+    "/assets/nb3/profile-segment.webp",
+  ];
+
+  studios.forEach(async (studio) => {
+    const canvas = studio.querySelector<HTMLCanvasElement>("[data-vp-canvas]");
+    const frame = studio.querySelector<HTMLElement>("[data-vp-frame]");
+    const fallbackImg = studio.querySelector<HTMLImageElement>(".vp-fallback");
+    const readout = studio.querySelector<HTMLElement>("[data-vp-readout]");
+    const partChip = studio.querySelector<HTMLElement>("[data-vp-part]");
+    const legend = studio.querySelector<HTMLElement>("[data-vp-legend]");
+    const tabs = Array.from(studio.querySelectorAll<HTMLButtonElement>("[data-vp-mode]"));
+    if (!canvas || !frame) return;
+
+    let mode = 0;
+    const setMode = (next: number) => {
+      mode = next;
+      tabs.forEach((t, i) => {
+        const active = i === mode;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      if (readout) readout.textContent = MODE_LABELS[mode];
+      if (legend) legend.hidden = mode !== 3;
+      if (partChip && mode !== 3) partChip.hidden = true;
+      if (fallbackImg && !glReady) {
+        fallbackImg.src = FALLBACK_SRCS[mode];
+      }
+    };
+
+    tabs.forEach((t) => {
+      t.addEventListener("click", () => {
+        setMode(Number(t.dataset.vpMode ?? 0));
+      });
+    });
+
+    // Optional offscreen canvas for pixel-accurate hover part lookup in Segment mode
+    let segCtx: CanvasRenderingContext2D | null = null;
+    const segLookupImg = new Image();
+    segLookupImg.crossOrigin = "anonymous";
+    segLookupImg.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 200;
+      c.height = 200;
+      segCtx = c.getContext("2d", { willReadFrequently: true });
+      segCtx?.drawImage(segLookupImg, 0, 0, 200, 200);
+    };
+    segLookupImg.src = "/assets/nb3/profile-segment.webp";
+
+    let glReady = false;
+    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
+    if (!gl) return;
+
+    const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
+    if (!vs || !fs) return;
+    const prog = gl.createProgram();
+    if (!prog) return;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    const locPos = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(locPos);
+    gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+    const textures = await Promise.all([
+      loadTexture(gl, 0, "/profile.jpeg", false),
+      loadTexture(gl, 1, "/assets/nb3/profile-normals.webp", false),
+      loadTexture(gl, 2, "/assets/nb3/profile-depth.webp", false),
+      loadTexture(gl, 3, "/assets/nb3/profile-segment.webp", true),
+    ]);
+    if (textures.some((t) => !t)) return;
+
+    gl.useProgram(prog);
+    gl.uniform1i(gl.getUniformLocation(prog, "u_albedo"), 0);
+    gl.uniform1i(gl.getUniformLocation(prog, "u_normal"), 1);
+    gl.uniform1i(gl.getUniformLocation(prog, "u_depth"), 2);
+    gl.uniform1i(gl.getUniformLocation(prog, "u_segment"), 3);
+
+    const uPointer = gl.getUniformLocation(prog, "u_pointer");
+    const uParallax = gl.getUniformLocation(prog, "u_parallax");
+    const uMode = gl.getUniformLocation(prog, "u_mode");
+    const uHover = gl.getUniformLocation(prog, "u_hover");
+    const uTime = gl.getUniformLocation(prog, "u_time");
+    const uReduced = gl.getUniformLocation(prog, "u_reduced");
+
+    glReady = true;
+    studio.classList.add("vp-gl-ready");
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let targetX = -0.32;
+    let targetY = 0.46;
+    let curX = targetX;
+    let curY = targetY;
+    let parallaxX = 0;
+    let parallaxY = 0;
+    let targetHover = 0;
+    let curHover = 0;
+    let hovering = false;
+
+    const updatePointer = (clientX: number, clientY: number) => {
+      const rect = frame.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+      targetX = Math.max(-1, Math.min(1, nx));
+      targetY = Math.max(-1, Math.min(1, ny));
+
+      if (mode === 3 && segCtx && partChip) {
+        const sx = Math.max(0, Math.min(199, Math.floor(((clientX - rect.left) / rect.width) * 200)));
+        const sy = Math.max(0, Math.min(199, Math.floor(((clientY - rect.top) / rect.height) * 200)));
+        const px = segCtx.getImageData(sx, sy, 1, 1).data;
+        partChip.textContent = classifySegment(px[0], px[1], px[2]);
+        partChip.hidden = false;
+      }
+    };
+
+    frame.addEventListener("pointerenter", (e) => {
+      hovering = true;
+      targetHover = 1;
+      updatePointer(e.clientX, e.clientY);
+    });
+    frame.addEventListener("pointermove", (e) => {
+      hovering = true;
+      targetHover = 1;
+      updatePointer(e.clientX, e.clientY);
+    });
+    frame.addEventListener("pointerleave", () => {
+      hovering = false;
+      targetHover = 0;
+      if (partChip) partChip.hidden = true;
+    });
+
+    let inView = true;
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 },
+    );
+    io.observe(frame);
+
+    const start = performance.now();
+    const render = (now: number) => {
+      requestAnimationFrame(render);
+      if (!inView) return;
+
+      const t = (now - start) * 0.001;
+      const isReduced = reducedMotion.matches;
+
+      if (!hovering) {
+        if (isReduced) {
+          targetX = -0.32;
+          targetY = 0.46;
+        } else {
+          // Subtle balanced softbox fill favoring the natural shadow side at rest
+          targetX = -0.26 + Math.sin(t * 0.45) * 0.22;
+          targetY = 0.42 + Math.cos(t * 0.35) * 0.14;
+        }
+      }
+
+      const ease = isReduced ? 1 : 0.1;
+      curX += (targetX - curX) * ease;
+      curY += (targetY - curY) * ease;
+      curHover += (targetHover - curHover) * 0.08;
+      const pTargetX = hovering && !isReduced ? targetX : 0;
+      const pTargetY = hovering && !isReduced ? targetY : 0;
+      parallaxX += (pTargetX - parallaxX) * 0.08;
+      parallaxY += (pTargetY - parallaxY) * 0.08;
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(uPointer, curX, curY);
+      gl.uniform2f(uParallax, parallaxX, parallaxY);
+      gl.uniform1f(uMode, mode);
+      gl.uniform1f(uHover, curHover);
+      gl.uniform1f(uTime, t);
+      gl.uniform1f(uReduced, isReduced ? 1.0 : 0.0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    };
+    requestAnimationFrame(render);
+  });
+</script>
+
+<style>
+  .vp-studio {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .vp-frame {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      0 24px 60px -18px rgba(4, 12, 20, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .vp-fallback,
+  .vp-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .vp-canvas {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .vp-studio.vp-gl-ready .vp-canvas {
+    opacity: 1;
+  }
+
+  .vp-hud-top {
+    position: absolute;
+    top: 0.85rem;
+    left: 0.85rem;
+    right: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+
+  .vp-chip {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(9, 14, 21, 0.72);
+    color: #f3efe6;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+  }
+
+  .vp-chip-subtle {
+    color: #5eead4;
+    border-color: rgba(94, 234, 212, 0.35);
+  }
+
+  .vp-legend {
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem 0.75rem;
+    padding: 0.45rem 0.7rem;
+    border-radius: 10px;
+    background: rgba(9, 14, 21, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: #f3efe6;
+    pointer-events: none;
+  }
+
+  .vp-legend[hidden] {
+    display: none;
+  }
+
+  .vp-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+  }
+
+  .vp-legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--swatch);
+    display: inline-block;
+  }
+
+  .vp-controls {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+    padding: 0.3rem;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .vp-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 0.5rem 0.35rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition:
+      color 0.18s ease,
+      background 0.18s ease,
+      border-color 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .vp-tab:hover {
+    color: var(--text);
+  }
+
+  .vp-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .vp-caption {
+    margin: 0;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+</style>

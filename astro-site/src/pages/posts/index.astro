@@ -1,143 +1,764 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
+import { extractPostMeta } from "../../utils/postMeta";
 
-const posts = (await getCollection("posts")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const categories = [...new Set(posts.flatMap((p) => p.data.categories))].sort();
+const rawPosts = (await getCollection("posts")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const posts = rawPosts.map((post) => {
+  const meta = extractPostMeta(post.body, post.data.description);
+  return {
+    id: post.id,
+    title: post.data.title,
+    date: post.data.date,
+    year: post.data.date.getFullYear(),
+    categories: post.data.categories,
+    image: post.data.image ? `/posts/${post.id}/${post.data.image}` : null,
+    ...meta,
+  };
+});
+
+const totalWords = posts.reduce((acc, p) => acc + p.wordCount, 0);
+const categoryCounts = new Map<string, number>();
+for (const p of posts) {
+  for (const c of p.categories) {
+    categoryCounts.set(c, (categoryCounts.get(c) ?? 0) + 1);
+  }
+}
+const categories = [...categoryCounts.entries()].sort((a, b) => b[1] - a[1]);
+
+const leadPost = posts[0];
+const restPosts = posts.slice(1);
+const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
 ---
 
-<BaseLayout title="Blog" description="ML engineering, MLOps, and lessons learned.">
-  <div class="listing">
-    <header class="listing-header">
-      <h1>Blog</h1>
-      <p>ML engineering, MLOps, and lessons learned</p>
-      <div class="filters" id="category-filters">
-        <button type="button" class="filter active" data-category="all">All</button>
-        {categories.map((cat) => (
-          <button type="button" class="filter" data-category={cat}>{cat}</button>
-        ))}
+<BaseLayout title="Writing" description="ML engineering, NLP, medical imaging, MLOps, and lessons learned.">
+  <!-- Editorial Hero Banner -->
+  <section class="archive-hero">
+    <div class="archive-hero-bg" aria-hidden="true"></div>
+    <div class="archive-hero-inner">
+      <h1>Writing & Field Notes</h1>
+      <p class="archive-lede">
+        Deep dives on transformer internals, graph neural networks, defensive Python design, and production MLOps infrastructure.
+      </p>
+      <p class="archive-stats">
+        {posts.length} Articles · {(totalWords / 1000).toFixed(1)}k Words · {categories.length} Topics
+      </p>
+    </div>
+  </section>
+
+  <div class="writing-shell">
+    <!-- Filter, Instant Search & View Switcher Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input
+          type="search"
+          id="post-filter-input"
+          placeholder="Filter articles by title, keyword, or topic…"
+          aria-label="Filter articles"
+        />
       </div>
-    </header>
-    <div class="grid" id="post-grid">
-      {posts.map((post) => (
+
+      <div class="view-toggle" role="group" aria-label="Layout view">
+        <button type="button" class="view-btn active" data-view="cards" aria-pressed="true">
+          Magazine
+        </button>
+        <button type="button" class="view-btn" data-view="index" aria-pressed="false">
+          Index
+        </button>
+      </div>
+    </div>
+
+    <div class="filters" id="category-filters" role="group" aria-label="Filter articles by topic">
+      <button type="button" class="filter active" data-category="all">
+        All <span>{posts.length}</span>
+      </button>
+      {categories.map(([cat, count]) => (
+        <button type="button" class="filter" data-category={cat}>
+          {cat} <span>{count}</span>
+        </button>
+      ))}
+    </div>
+
+    <p class="result-count" id="result-count" aria-live="polite" hidden></p>
+
+    <!-- Featured Lead Essay Spotlight (visible in default unfiltered Magazine view) -->
+    {leadPost && (
+      <a
+        id="lead-spotlight"
+        class="lead-card"
+        href={`/posts/${leadPost.id}/`}
+        data-categories={leadPost.categories.join(" ")}
+        data-search={`${leadPost.title} ${leadPost.excerpt} ${leadPost.categories.join(" ")}`.toLowerCase()}
+      >
+        {leadPost.image && (
+          <div class="lead-media">
+            <img src={leadPost.image} alt="" loading="eager" />
+          </div>
+        )}
+        <div class="lead-body">
+          <div class="lead-meta">
+            <span class="latest-pill">Latest essay</span>
+            <time datetime={leadPost.date.toISOString()}>
+              {leadPost.date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+            </time>
+            <span>{leadPost.readingTime} min read</span>
+          </div>
+          <h2>{leadPost.title}</h2>
+          {leadPost.excerpt && <p class="lead-excerpt">{leadPost.excerpt}</p>}
+          <div class="lead-foot">
+            <div class="tags">
+              {leadPost.categories.map((c) => <span>{c}</span>)}
+            </div>
+            <span class="read-cta">Read essay →</span>
+          </div>
+        </div>
+      </a>
+    )}
+
+    <!-- Magazine Grid View -->
+    <div class="magazine-grid" id="post-grid">
+      {restPosts.map((post) => (
         <a
           class="card"
           href={`/posts/${post.id}/`}
-          data-categories={post.data.categories.join(" ")}
+          data-categories={post.categories.join(" ")}
+          data-search={`${post.title} ${post.excerpt} ${post.categories.join(" ")}`.toLowerCase()}
         >
-          {post.data.image && (
-            <img src={`/posts/${post.id}/${post.data.image}`} alt="" loading="lazy" />
+          {post.image && (
+            <div class="card-media">
+              <img src={post.image} alt="" loading="lazy" />
+            </div>
           )}
           <div class="card-body">
-            <time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</time>
-            <h2>{post.data.title}</h2>
+            <div class="card-meta">
+              <time datetime={post.date.toISOString()}>
+                {post.date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+              </time>
+              <span>{post.readingTime} min read</span>
+            </div>
+            <h2>{post.title}</h2>
+            {post.excerpt && <p class="card-excerpt">{post.excerpt}</p>}
             <div class="tags">
-              {post.data.categories.map((c) => <span>{c}</span>)}
+              {post.categories.map((c) => <span>{c}</span>)}
             </div>
           </div>
         </a>
       ))}
     </div>
+
+    <!-- Compact Editorial Index View (grouped by year) -->
+    <div class="index-view" id="index-view" hidden>
+      {years.map((year) => {
+        const yearPosts = posts.filter((p) => p.year === year);
+        return (
+          <section class="index-year" data-year-section={year}>
+            <h2 class="index-year-heading">{year}</h2>
+            <ul class="index-list">
+              {yearPosts.map((post) => (
+                <li
+                  data-categories={post.categories.join(" ")}
+                  data-search={`${post.title} ${post.excerpt} ${post.categories.join(" ")}`.toLowerCase()}
+                >
+                  <a href={`/posts/${post.id}/`}>
+                    <time datetime={post.date.toISOString()}>
+                      {post.date.toLocaleDateString("en-US", { month: "short", day: "2-digit" })}
+                    </time>
+                    <span class="index-title">{post.title}</span>
+                    <span class="index-tags">
+                      {post.categories.slice(0, 2).map((c) => <em>{c}</em>)}
+                    </span>
+                    <span class="index-read">{post.readingTime} min</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+
+    <p class="empty-state" id="empty-state" hidden>
+      No articles match that filter. Try clearing your search or switching back to All topics.
+    </p>
   </div>
 </BaseLayout>
 
 <script>
-  const buttons = document.querySelectorAll("#category-filters .filter");
-  const cards = document.querySelectorAll("#post-grid .card");
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>("#category-filters .filter"));
+  const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-view]"));
+  const input = document.getElementById("post-filter-input") as HTMLInputElement | null;
+  const lead = document.getElementById("lead-spotlight");
+  const grid = document.getElementById("post-grid");
+  const indexView = document.getElementById("index-view");
+  const countEl = document.getElementById("result-count");
+  const emptyEl = document.getElementById("empty-state");
+
+  const gridCards = Array.from(document.querySelectorAll<HTMLElement>("#post-grid .card"));
+  const indexItems = Array.from(document.querySelectorAll<HTMLElement>("#index-view li"));
+  const yearSections = Array.from(document.querySelectorAll<HTMLElement>("[data-year-section]"));
+
+  let activeCategory = new URLSearchParams(window.location.search).get("category") || "all";
+  let activeView: "cards" | "index" = "cards";
+
+  if (!buttons.some((b) => b.dataset.category === activeCategory)) {
+    activeCategory = "all";
+  }
+
+  const matches = (el: HTMLElement, query: string) => {
+    const cats = (el.dataset.categories ?? "").split(" ");
+    const hay = el.dataset.search ?? "";
+    const catOk = activeCategory === "all" || cats.includes(activeCategory);
+    const qOk = !query || hay.includes(query);
+    return catOk && qOk;
+  };
+
+  const apply = () => {
+    const q = (input?.value ?? "").trim().toLowerCase();
+    const isFiltering = activeCategory !== "all" || q.length > 0;
+
+    buttons.forEach((b) => b.classList.toggle("active", b.dataset.category === activeCategory));
+    viewBtns.forEach((b) => {
+      const active = b.dataset.view === activeView;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+
+    if (grid) grid.hidden = activeView !== "cards";
+    if (indexView) indexView.hidden = activeView !== "index";
+
+    let visibleCount = 0;
+
+    if (lead) {
+      const leadOk = matches(lead, q);
+      lead.classList.toggle("hidden", activeView !== "cards" || !leadOk);
+      if (leadOk) visibleCount++;
+    }
+
+    gridCards.forEach((card) => {
+      const ok = matches(card, q);
+      card.classList.toggle("hidden", !ok);
+      if (ok) visibleCount++;
+    });
+
+    // Also update index items and hide empty year sections
+    indexItems.forEach((li) => {
+      const ok = matches(li, q);
+      li.classList.toggle("hidden", !ok);
+    });
+    yearSections.forEach((sec) => {
+      const hasVisible = sec.querySelectorAll("li:not(.hidden)").length > 0;
+      sec.hidden = !hasVisible;
+    });
+
+    if (countEl) {
+      countEl.hidden = !isFiltering;
+      countEl.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? "article" : "articles"}`;
+    }
+    if (emptyEl) {
+      emptyEl.hidden = visibleCount > 0;
+    }
+  };
+
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const cat = btn.getAttribute("data-category");
-      buttons.forEach((b) => b.classList.toggle("active", b === btn));
-      cards.forEach((card) => {
-        const cats = card.getAttribute("data-categories") ?? "";
-        const show = cat === "all" || cats.split(" ").includes(cat ?? "");
-        card.classList.toggle("hidden", !show);
-      });
+      activeCategory = btn.dataset.category ?? "all";
+      apply();
     });
   });
+
+  viewBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeView = btn.dataset.view === "index" ? "index" : "cards";
+      apply();
+    });
+  });
+
+  input?.addEventListener("input", apply);
+  apply();
 </script>
 
 <style>
-  .listing {
-    max-width: 72rem;
+  .archive-hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elevated);
+  }
+
+  .archive-hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 100% at 15% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
+      radial-gradient(ellipse 55% 90% at 88% 100%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+
+  .archive-hero-inner {
+    position: relative;
+    max-width: 76rem;
     margin: 0 auto;
-    padding: 2.5rem 1.5rem 4rem;
+    padding: clamp(3rem, 6vw, 4.75rem) 1.5rem clamp(2.25rem, 4vw, 3.25rem);
   }
-  .listing-header h1 {
-    margin: 0 0 0.35rem;
-    font-size: 2rem;
+
+  .archive-hero h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.8rem, 6vw, 4.4rem);
+    line-height: 1.02;
+    margin: 0 0 0.9rem;
   }
-  .listing-header p {
+
+  .archive-lede {
+    margin: 0 0 1.25rem;
+    color: var(--text-secondary);
+    font-size: 1.06rem;
+    max-width: 58ch;
+  }
+
+  .archive-stats {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
     color: var(--text-muted);
-    margin: 0 0 1.5rem;
   }
+
+  .writing-shell {
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 2.25rem 1.5rem 5rem;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 0.72rem 1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.92rem;
+    transition: border-color 0.16s ease;
+  }
+
+  .search-wrap input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .search-wrap input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .view-toggle {
+    display: inline-flex;
+    padding: 0.25rem;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    gap: 0.2rem;
+  }
+
+  .view-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .view-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
   .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
+    gap: 0.45rem;
+    margin-bottom: 1.75rem;
   }
+
   .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text-muted);
-    padding: 0.35rem 0.75rem;
-    border-radius: 6px;
+    padding: 0.4rem 0.82rem;
+    border-radius: 999px;
     cursor: pointer;
-    font: inherit;
-    font-size: 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    transition:
+      border-color 0.16s ease,
+      color 0.16s ease,
+      background 0.16s ease;
   }
-  .filter.active,
-  .filter:hover {
+
+  .filter span {
+    font-size: 0.68rem;
+    opacity: 0.7;
+  }
+
+  .filter:hover,
+  .filter.active {
     border-color: var(--accent);
     color: var(--accent);
+    background: var(--accent-soft);
   }
-  .grid {
+
+  .result-count {
+    margin: 0 0 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* Featured Lead Spotlight Card */
+  .lead-card {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: minmax(280px, 1.05fr) 1fr;
+    gap: 0;
+    margin-bottom: 1.75rem;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    transition:
+      transform 0.22s ease,
+      border-color 0.22s ease;
   }
+
+  .lead-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+
+  .lead-card.hidden {
+    display: none;
+  }
+
+  .lead-media {
+    min-height: 290px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+  }
+
+  .lead-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+  }
+
+  .lead-card:hover .lead-media img {
+    transform: scale(1.03);
+  }
+
+  .lead-body {
+    padding: clamp(1.5rem, 3vw, 2.35rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.9rem;
+  }
+
+  .lead-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .latest-pill {
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+  }
+
+  .lead-body h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.85rem, 3vw, 2.55rem);
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  .lead-excerpt {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.62;
+    color: var(--text-secondary);
+  }
+
+  .lead-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.35rem;
+  }
+
+  .read-cta {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* Magazine Card Grid */
+  .magazine-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.35rem;
+  }
+
+  .magazine-grid[hidden] {
+    display: none;
+  }
+
   .card {
     display: flex;
     flex-direction: column;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 16px;
     overflow: hidden;
     color: var(--text);
-    text-decoration: none;
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease,
+      background 0.2s ease;
   }
+
   .card:hover {
-    border-color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+    background: var(--surface-hover);
     transform: translateY(-2px);
   }
+
   .card.hidden {
     display: none;
   }
-  .card img {
+
+  .card-media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-media img {
     width: 100%;
-    aspect-ratio: 16/10;
+    height: 100%;
     object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
   }
+
+  .card:hover .card-media img {
+    transform: scale(1.04);
+  }
+
   .card-body {
-    padding: 1.1rem;
+    padding: 1.25rem 1.35rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex: 1;
   }
-  .card-body time {
-    font-size: 0.8rem;
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     color: var(--text-muted);
   }
+
   .card-body h2 {
-    font-size: 1.05rem;
-    margin: 0.35rem 0 0.65rem;
+    font-size: 1.08rem;
+    line-height: 1.34;
+    margin: 0;
   }
+
+  .card-excerpt {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+  }
+
   .tags span {
-    display: inline-block;
-    background: var(--accent-muted);
+    background: var(--accent-soft);
     color: var(--accent);
-    font-size: 0.72rem;
-    padding: 0.15rem 0.45rem;
-    border-radius: 4px;
-    margin-right: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    padding: 0.16rem 0.52rem;
+    border-radius: 999px;
+  }
+
+  /* Compact Index View */
+  .index-view[hidden] {
+    display: none;
+  }
+
+  .index-year {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1.5rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .index-year:first-child {
+    border-top: none;
+    padding-top: 0.5rem;
+  }
+
+  .index-year[hidden] {
+    display: none;
+  }
+
+  .index-year-heading {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 2rem;
+    color: var(--gold);
+  }
+
+  .index-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .index-list li.hidden {
+    display: none;
+  }
+
+  .index-list li a {
+    display: grid;
+    grid-template-columns: 4.75rem 1fr auto auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 0.75rem;
+    border-radius: 10px;
+    color: var(--text);
+    transition: background 0.14s ease;
+  }
+
+  .index-list li a:hover {
+    background: var(--surface);
+  }
+
+  .index-list li a:hover .index-title {
+    color: var(--accent);
+  }
+
+  .index-list time,
+  .index-read {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .index-title {
+    font-weight: 500;
+    font-size: 0.98rem;
+  }
+
+  .index-tags {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .index-tags em {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3.5rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.98rem;
+  }
+
+  @media (max-width: 980px) {
+    .lead-card {
+      grid-template-columns: 1fr;
+    }
+    .magazine-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .index-year {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .magazine-grid {
+      grid-template-columns: 1fr;
+    }
+    .index-list li a {
+      grid-template-columns: 1fr auto;
+    }
+    .index-list time,
+    .index-tags {
+      display: none;
+    }
   }
 </style>
