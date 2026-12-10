@@ -1,7 +1,10 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Machine Learning Engineer — NLP, medical imaging, MLOps."><link rel="icon" href="/favicon.png" type="image/png"><title>Faster AI Services with Request Batching · Nusret Özateş</title><script>
+<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Disclaimer: This is not a production-ready code nor I’m an expert. It is just a test of my idea to improve inference speed!"><link rel="icon" href="/favicon.png" type="image/png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"><title>Faster AI Services with Request Batching · Nusret Özateş</title><script>
       const stored = localStorage.getItem("theme");
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (stored === "dark" || (!stored && prefersDark)) document.documentElement.dataset.theme = "dark";
+      if (stored === "light" || stored === "dark") {
+        document.documentElement.dataset.theme = stored;
+      } else {
+        document.documentElement.dataset.theme = "dark";
+      }
     </script><script async src="https://www.googletagmanager.com/gtag/js?id=G-FVW7859HWV"></script><script>(function(){const gaId = "G-FVW7859HWV";
 
             window.dataLayer = window.dataLayer || [];
@@ -13,8 +16,7 @@
               anonymize_ip: true,
               client_storage: "none",
             });
-          })();</script><link rel="stylesheet" href="/_astro/BaseLayout.C5a3CkY4.css"><style>.prose[data-astro-cid-fbbco62y]{max-width:52rem;margin:0 auto;padding:2rem 1.5rem 4rem}.prose-header[data-astro-cid-fbbco62y]{border-bottom:1px solid var(--border);margin-bottom:2rem;padding-bottom:1.5rem}.prose-header[data-astro-cid-fbbco62y] h1[data-astro-cid-fbbco62y]{font-family:var(--font-heading);margin:0 0 .75rem;font-size:clamp(2rem,4vw,2.6rem);line-height:1.2}.meta[data-astro-cid-fbbco62y]{color:var(--text-muted);flex-wrap:wrap;align-items:center;gap:.35rem .5rem;margin:0;font-size:1rem;display:flex}.tag[data-astro-cid-fbbco62y]{background:var(--accent-muted);color:var(--accent);border-radius:4px;padding:.15rem .5rem;font-size:.875rem;display:inline-block}.medium-attribution[data-astro-cid-fbbco62y]{border-left:3px solid var(--accent);color:var(--text-muted);margin-top:2.5rem;padding:.75rem 1rem;font-size:1rem}
-</style></head><body><header class="site-header" data-astro-cid-fzpbxy5g><nav class="nav-inner" data-astro-cid-fzpbxy5g><a class="brand" href="/" data-astro-cid-fzpbxy5g>Nusret Özateş</a><ul class="nav-links" data-astro-cid-fzpbxy5g><li data-astro-cid-fzpbxy5g><a href="/" data-astro-cid-fzpbxy5g>Home</a></li><li data-astro-cid-fzpbxy5g><a href="/posts/" class="active" data-astro-cid-fzpbxy5g>Blogs</a></li><li data-astro-cid-fzpbxy5g><a href="/talks/" data-astro-cid-fzpbxy5g>Talks</a></li><li data-astro-cid-fzpbxy5g><a href="/videos/" data-astro-cid-fzpbxy5g>Videos</a></li><li data-astro-cid-fzpbxy5g><a href="/notes/" data-astro-cid-fzpbxy5g>Notes</a></li></ul><div class="nav-actions" data-astro-cid-fzpbxy5g><button type="button" id="theme-toggle" aria-label="Toggle dark mode" data-astro-cid-fzpbxy5g>◐</button><a href="https://github.com/NusretOzates" target="_blank" rel="noopener noreferrer" aria-label="GitHub" data-astro-cid-fzpbxy5g>GitHub</a><a href="/search/" aria-label="Search" data-astro-cid-fzpbxy5g>Search</a></div></nav></header><script type="module">document.getElementById(`theme-toggle`)?.addEventListener(`click`,()=>{let e=document.documentElement,t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t,localStorage.setItem(`theme`,t)});</script><main><article class="prose" data-astro-cid-fbbco62y><header class="prose-header" data-astro-cid-fbbco62y><h1 data-astro-cid-fbbco62y>Faster AI Services with Request Batching</h1><p class="meta" data-astro-cid-fbbco62y><time datetime="2022-08-11T00:00:00.000Z" data-astro-cid-fbbco62y>August 11, 2022</time> · <span class="tag" data-astro-cid-fbbco62y>ml</span><span class="tag" data-astro-cid-fbbco62y>software</span></p></header><div class="prose-body" data-astro-cid-fbbco62y><p><img alt="Image" loading="lazy" decoding="async" width="700" height="190" src="/_astro/img_0.DVTibI4l_ZteeE.webp" srcset=""></p>
+          })();</script><link rel="stylesheet" href="/_astro/BaseLayout.hCGz7RMR.css"><link rel="stylesheet" href="/_astro/ProseLayout.CJMY8TND.css"></head><body><header class="site-header" data-site-header data-overlay="false" data-astro-cid-fzpbxy5g><nav class="nav-inner" aria-label="Primary" data-astro-cid-fzpbxy5g><a class="brand" href="/" data-astro-cid-fzpbxy5g>Nusret Özateş</a><ul class="nav-links" data-astro-cid-fzpbxy5g><li data-astro-cid-fzpbxy5g><a href="/posts/" class="active" data-astro-cid-fzpbxy5g>Writing</a></li><li data-astro-cid-fzpbxy5g><a href="/talks/" data-astro-cid-fzpbxy5g>Talks</a></li><li data-astro-cid-fzpbxy5g><a href="/videos/" data-astro-cid-fzpbxy5g>Videos</a></li><li data-astro-cid-fzpbxy5g><a href="/notes/" data-astro-cid-fzpbxy5g>Notes</a></li></ul><div class="nav-actions" data-astro-cid-fzpbxy5g><button type="button" class="icon-btn search-trigger" data-open-search aria-label="Search site" data-astro-cid-fzpbxy5g><span data-astro-cid-fzpbxy5g>Search</span><kbd data-astro-cid-fzpbxy5g>⌘K</kbd></button><button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme" data-astro-cid-fzpbxy5g><span data-theme-icon aria-hidden="true" data-astro-cid-fzpbxy5g>☀</span></button></div></nav></header><script type="module">var e=document.getElementById(`theme-toggle`),t=e?.querySelector(`[data-theme-icon]`),n=()=>{let e=document.documentElement.dataset.theme!==`light`;t&&(t.textContent=e?`☀`:`☾`)};n(),e?.addEventListener(`click`,()=>{let e=document.documentElement,t=e.dataset.theme===`light`?`dark`:`light`;e.dataset.theme=t,localStorage.setItem(`theme`,t),n()});var r=document.querySelector(`[data-site-header]`);if(r?.dataset.overlay===`true`){let e=()=>{let e=window.scrollY>Math.min(window.innerHeight*.45,360);r.classList.toggle(`is-hidden`,!e),e?r.removeAttribute(`inert`):r.setAttribute(`inert`,``)};window.addEventListener(`scroll`,e,{passive:!0}),window.addEventListener(`resize`,e,{passive:!0}),e()}</script><main><div class="reading-progress" id="reading-progress" aria-hidden="true" data-astro-cid-fbbco62y></div><header class="article-hero" data-astro-cid-fbbco62y><div class="article-hero-aura" aria-hidden="true" data-astro-cid-fbbco62y><img src="/posts/faster-ai-services-with-request-batching/img_0.png" alt="" loading="eager" data-astro-cid-fbbco62y></div><div class="article-hero-inner" data-astro-cid-fbbco62y><div class="article-crumb-row" data-astro-cid-fbbco62y><a class="back-pill" href="/posts/" data-astro-cid-fbbco62y>← All writing</a><div class="hero-tags" data-astro-cid-fbbco62y><a class="tag" href="/posts/?category=ml" data-astro-cid-fbbco62y>ml</a><a class="tag" href="/posts/?category=software" data-astro-cid-fbbco62y>software</a></div></div><h1 class="article-title" data-astro-cid-fbbco62y>Faster AI Services with Request Batching</h1><div class="article-meta-bar" data-astro-cid-fbbco62y><div class="meta-facts" data-astro-cid-fbbco62y><time datetime="2022-08-11T00:00:00.000Z" data-astro-cid-fbbco62y>August 11, 2022</time><span data-astro-cid-fbbco62y>3 min read</span><span data-astro-cid-fbbco62y>549 words</span></div><div class="meta-actions" data-astro-cid-fbbco62y><button type="button" class="meta-btn" data-copy-url data-astro-cid-fbbco62y>Copy link</button><a class="meta-btn" href="https://medium.com/devops-dev/faster-ai-services-with-request-batching-17c9a0b33129" target="_blank" rel="noopener noreferrer" data-astro-cid-fbbco62y>Medium ↗</a></div></div></div></header><div class="reader-shell has-toc" data-astro-cid-fbbco62y><article class="prose-column" data-prose-root data-astro-cid-fbbco62y><details class="mobile-toc" data-astro-cid-fbbco62y><summary data-astro-cid-fbbco62y>On this page (5 sections)</summary><nav aria-label="Table of contents" data-astro-cid-fbbco62y><ul data-astro-cid-fbbco62y><li class="depth-2" data-astro-cid-fbbco62y><a href="#tldr" data-astro-cid-fbbco62y>TLDR</a></li><li class="depth-2" data-astro-cid-fbbco62y><a href="#what-is-this" data-astro-cid-fbbco62y>What is this?</a></li><li class="depth-2" data-astro-cid-fbbco62y><a href="#test-results" data-astro-cid-fbbco62y>Test Results</a></li><li class="depth-2" data-astro-cid-fbbco62y><a href="#challenges-and-possible-problems" data-astro-cid-fbbco62y>Challenges and Possible Problems</a></li><li class="depth-2" data-astro-cid-fbbco62y><a href="#how-to-do-better" data-astro-cid-fbbco62y>How to do better?</a></li></ul></nav></details><div class="prose-body" data-astro-cid-fbbco62y><p><img alt="Image" loading="lazy" decoding="async" width="700" height="190" src="/_astro/img_0.DVTibI4l_ZteeE.webp" srcset=""></p>
 <p>Photo by <a href="https://unsplash.com/@chuttersnap?utm_source=medium&#x26;utm_medium=referral">CHUTTERSNAP</a> on <a href="https://unsplash.com?utm_source=medium&#x26;utm_medium=referral">Unsplash</a></p>
 <p>Disclaimer: This is not a production-ready code nor I’m an expert. It is just a test of my idea to improve inference speed!</p>
 <h2 id="tldr">TLDR</h2>
@@ -62,4 +64,128 @@
 <li>I’m open to other suggestions!</li>
 </ul>
 <p>If you want to look for the codes to see how I did the tests and design the architecture you can look at this <a href="https://github.com/NusretOzates/request-batching-test">repo</a>.</p>
-<p>Thanks a lot for reading!</p></div><aside class="medium-attribution" data-astro-cid-fbbco62y>Originally published on <a href="https://medium.com/devops-dev/faster-ai-services-with-request-batching-17c9a0b33129" target="_blank" rel="noopener noreferrer" data-astro-cid-fbbco62y>Medium</a>.</aside></article></main><footer class="site-footer" data-astro-cid-nns7i3if><p data-astro-cid-nns7i3if>© 2026 Nusret Özateş</p></footer></body></html>
+<p>Thanks a lot for reading!</p></div><aside class="medium-attribution" data-astro-cid-fbbco62y><span data-astro-cid-fbbco62y>Originally published on Medium.</span><a href="https://medium.com/devops-dev/faster-ai-services-with-request-batching-17c9a0b33129" target="_blank" rel="noopener noreferrer" data-astro-cid-fbbco62y>Read original post ↗</a></aside><!-- Author Signature Card --><section class="author-card" aria-label="About the author" data-astro-cid-fbbco62y><img src="/profile.jpeg" alt="Nusret Özateş" width="64" height="64" loading="lazy" data-astro-cid-fbbco62y><div class="author-info" data-astro-cid-fbbco62y><p class="author-name" data-astro-cid-fbbco62y>Muhammet Nusret Özateş</p><p class="author-bio" data-astro-cid-fbbco62y>Machine Learning Engineer writing about NLP, medical imaging, AI agents, and production MLOps.</p></div><a class="author-cta" href="/#studio" data-astro-cid-fbbco62y>Interactive Studio →</a></section><!-- Previous / Next Navigation --><nav class="article-pager" aria-label="Adjacent articles" data-astro-cid-fbbco62y><a class="pager-card prev" href="/posts/solid-principles-with-python/" data-astro-cid-fbbco62y><span class="pager-dir" data-astro-cid-fbbco62y>← Older article</span><span class="pager-title" data-astro-cid-fbbco62y>SOLID Principles with Python</span></a><a class="pager-card next" href="/posts/how-to-handle-lack-of-labels-a-brief-introduction/" data-astro-cid-fbbco62y><span class="pager-dir" data-astro-cid-fbbco62y>Newer article →</span><span class="pager-title" data-astro-cid-fbbco62y>How to Handle Lack of Labels: A Brief Introduction</span></a></nav><!-- Related Reading --><section class="related-section" aria-labelledby="related-heading" data-astro-cid-fbbco62y><h2 id="related-heading" data-astro-cid-fbbco62y>Continue reading</h2><div class="related-grid" data-astro-cid-fbbco62y><a class="related-card" href="/posts/introduction-to-security-for-machine-learning/" data-astro-cid-fbbco62y><div class="related-meta" data-astro-cid-fbbco62y><time datetime="2024-07-10T00:00:00.000Z" data-astro-cid-fbbco62y>Jul 2024</time><span data-astro-cid-fbbco62y>12 min</span></div><h3 data-astro-cid-fbbco62y>Introduction to Security for Machine Learning</h3></a><a class="related-card" href="/posts/article-review-searching-for-build-debt-experiences-managing/" data-astro-cid-fbbco62y><div class="related-meta" data-astro-cid-fbbco62y><time datetime="2022-12-25T00:00:00.000Z" data-astro-cid-fbbco62y>Dec 2022</time><span data-astro-cid-fbbco62y>6 min</span></div><h3 data-astro-cid-fbbco62y>Article Review: Searching for Build Debt Experiences Managing Technical Debt at Google</h3></a><a class="related-card" href="/posts/my-2-years-machine-learning-career-story/" data-astro-cid-fbbco62y><div class="related-meta" data-astro-cid-fbbco62y><time datetime="2022-10-17T00:00:00.000Z" data-astro-cid-fbbco62y>Oct 2022</time><span data-astro-cid-fbbco62y>4 min</span></div><h3 data-astro-cid-fbbco62y>My 2 years Machine Learning Career Story</h3></a></div></section></article><aside class="toc-rail" aria-label="Table of contents" data-astro-cid-fbbco62y><div class="toc-sticky" data-astro-cid-fbbco62y><div class="toc-head" data-astro-cid-fbbco62y><span class="toc-label" data-astro-cid-fbbco62y>On this page</span><span class="toc-pct" data-read-pct data-astro-cid-fbbco62y>0%</span></div><nav class="toc-nav" data-astro-cid-fbbco62y><ul data-astro-cid-fbbco62y><li class="depth-2" data-astro-cid-fbbco62y><a href="#tldr" data-toc-link="tldr" data-astro-cid-fbbco62y>TLDR</a></li><li class="depth-2" data-astro-cid-fbbco62y><a href="#what-is-this" data-toc-link="what-is-this" data-astro-cid-fbbco62y>What is this?</a></li><li class="depth-2" data-astro-cid-fbbco62y><a href="#test-results" data-toc-link="test-results" data-astro-cid-fbbco62y>Test Results</a></li><li class="depth-2" data-astro-cid-fbbco62y><a href="#challenges-and-possible-problems" data-toc-link="challenges-and-possible-problems" data-astro-cid-fbbco62y>Challenges and Possible Problems</a></li><li class="depth-2" data-astro-cid-fbbco62y><a href="#how-to-do-better" data-toc-link="how-to-do-better" data-astro-cid-fbbco62y>How to do better?</a></li></ul></nav><div class="toc-tools" data-astro-cid-fbbco62y><button type="button" class="toc-tool-btn" data-scroll-top data-astro-cid-fbbco62y>↑ Back to top</button><button type="button" class="toc-tool-btn" data-copy-url data-astro-cid-fbbco62y>Copy link</button></div></div></aside></div><dialog id="diagram-lightbox" class="lightbox-dialog" closedby="any" aria-label="Zoomed article image" data-astro-cid-fbbco62y><div class="lightbox-shell" data-astro-cid-fbbco62y><button type="button" class="lightbox-close" data-close-lightbox aria-label="Close image preview" data-astro-cid-fbbco62y>Close · Esc</button><img id="lightbox-img" src="" alt="" data-astro-cid-fbbco62y><p id="lightbox-cap" class="lightbox-cap" hidden data-astro-cid-fbbco62y></p></div></dialog></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="footer-inner" data-astro-cid-nns7i3if><div class="footer-brand" data-astro-cid-nns7i3if><a class="footer-wordmark" href="/" data-astro-cid-nns7i3if>Nusret Özateş</a><p data-astro-cid-nns7i3if>Machine Learning Engineer — NLP, medical imaging, AI agents, and production MLOps.</p></div><nav class="footer-links" aria-label="Social links" data-astro-cid-nns7i3if><a href="https://github.com/NusretOzates" target="_blank" rel="noopener noreferrer" data-astro-cid-nns7i3if>GitHub</a><a href="https://www.linkedin.com/in/nusret-ozates/" target="_blank" rel="noopener noreferrer" data-astro-cid-nns7i3if>LinkedIn</a><a href="https://youtube.com/@mnusretozates" target="_blank" rel="noopener noreferrer" data-astro-cid-nns7i3if>YouTube</a><a href="https://medium.com/@m.nusret.ozates" target="_blank" rel="noopener noreferrer" data-astro-cid-nns7i3if>Medium</a><a href="mailto:m.nusret.ozates@gmail.com" data-astro-cid-nns7i3if>Email</a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS</a></nav></div><div class="footer-bottom" data-astro-cid-nns7i3if><p data-astro-cid-nns7i3if>© 2026 Muhammet Nusret Özateş</p><p data-astro-cid-nns7i3if>2.5D hero & portrait perception maps crafted with Nano Banana 3</p></div></footer><!-- Global Command Palette Search Modal (Modern Web Guidance: closedby="any" + Safari fallback) --><dialog id="search-dialog" class="cmd-dialog" closedby="any" aria-labelledby="search-dialog-title"><div class="cmd-shell"><div class="cmd-bar"><span id="search-dialog-title" class="cmd-title">Search writing & notes</span><button type="button" class="cmd-close" data-close-dialog aria-label="Close search">Esc</button></div><div class="cmd-body"><div id="cmd-pagefind"></div><p id="cmd-search-fallback" class="cmd-fallback" hidden>Full-text index loads after build. Browse directly:</p><div class="cmd-quick"><a href="/posts/">All Articles</a><a href="/talks/">Conference Talks</a><a href="/videos/">YouTube Series</a><a href="/notes/">Quick Notes</a><a href="/search/">Full Search Page</a></div></div></div></dialog><script>
+      (() => {
+        const dialog = document.getElementById("search-dialog");
+        if (!dialog) return;
+
+        let supportsDisplayTransition;
+        function canTransitionDisplay() {
+          if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+          if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
+            return false;
+          }
+          const probe = document.createElement("div");
+          probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+          document.body.appendChild(probe);
+          getComputedStyle(probe).display;
+          probe.style.display = "none";
+          supportsDisplayTransition = getComputedStyle(probe).display === "block";
+          probe.remove();
+          return supportsDisplayTransition;
+        }
+
+        function supportsTopLayerExit() {
+          return window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay();
+        }
+
+        async function closeDialogAnimated() {
+          if (!dialog.open) return;
+          if (!supportsTopLayerExit()) {
+            dialog.setAttribute("data-closing", "");
+            const anims = dialog.getAnimations({ subtree: true });
+            if (anims.length > 0) {
+              await Promise.race([
+                Promise.allSettled(anims.map((a) => a.finished)),
+                new Promise((r) => setTimeout(r, 400)),
+              ]);
+            }
+            if (!dialog.hasAttribute("data-closing")) return;
+            dialog.removeAttribute("data-closing");
+          }
+          dialog.close();
+        }
+
+        let pfLoaded = false;
+        async function ensurePagefind() {
+          if (pfLoaded) return;
+          pfLoaded = true;
+          const fallback = document.getElementById("cmd-search-fallback");
+          try {
+            const res = await fetch("/pagefind/pagefind-ui.js", { method: "HEAD" });
+            if (!res.ok) {
+              if (fallback) fallback.hidden = false;
+              return;
+            }
+            if (!document.querySelector('link[href="/pagefind/pagefind-ui.css"]')) {
+              const link = document.createElement("link");
+              link.rel = "stylesheet";
+              link.href = "/pagefind/pagefind-ui.css";
+              document.head.appendChild(link);
+            }
+            if (typeof window.PagefindUI === "undefined") {
+              await new Promise((resolve, reject) => {
+                const s = document.createElement("script");
+                s.src = "/pagefind/pagefind-ui.js";
+                s.onload = resolve;
+                s.onerror = reject;
+                document.head.appendChild(s);
+              });
+            }
+            if (typeof window.PagefindUI !== "undefined") {
+              new window.PagefindUI({
+                element: "#cmd-pagefind",
+                showImages: false,
+                resetStyles: false,
+              });
+              setTimeout(() => {
+                dialog.querySelector("input")?.focus();
+              }, 60);
+            }
+          } catch {
+            if (fallback) fallback.hidden = false;
+          }
+        }
+
+        function openSearchDialog() {
+          if (!dialog.open) {
+            dialog.removeAttribute("data-closing");
+            dialog.showModal();
+            ensurePagefind();
+            setTimeout(() => dialog.querySelector("input")?.focus(), 40);
+          }
+        }
+
+        document.querySelectorAll("[data-open-search]").forEach((btn) => {
+          btn.addEventListener("click", openSearchDialog);
+        });
+        dialog.querySelector("[data-close-dialog]")?.addEventListener("click", closeDialogAnimated);
+
+        dialog.addEventListener("cancel", (e) => {
+          e.preventDefault();
+          closeDialogAnimated();
+        });
+
+        // Safari fallback for closedby="any"
+        if (!("closedBy" in HTMLDialogElement.prototype)) {
+          dialog.addEventListener("click", (event) => {
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            const inside =
+              rect.top <= event.clientY &&
+              event.clientY <= rect.top + rect.height &&
+              rect.left <= event.clientX &&
+              event.clientX <= rect.left + rect.width;
+            if (!inside) closeDialogAnimated();
+          });
+        }
+
+        window.addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            if (dialog.open) closeDialogAnimated();
+            else openSearchDialog();
+          }
+        });
+      })();
+    </script></body></html><script type="module">var e=document.getElementById(`reading-progress`),t=document.querySelector(`[data-read-pct]`),n=CSS.supports(`animation-timeline`,`scroll()`),r=window.matchMedia(`(prefers-reduced-motion: reduce)`),i=()=>{let i=document.documentElement.scrollHeight-window.innerHeight,a=i>0?Math.max(0,Math.min(1,window.scrollY/i)):0;e&&!n&&!r.matches&&(e.style.transform=`scaleX(${a})`),t&&(t.textContent=`${Math.round(a*100)}%`)};window.addEventListener(`scroll`,i,{passive:!0}),i();var a=Array.from(document.querySelectorAll(`[data-toc-link]`));if(a.length>0){let e=a.map(e=>document.getElementById(e.dataset.tocLink??``)).filter(e=>!!e),t=e=>{a.forEach(t=>{let n=t.dataset.tocLink===e;t.classList.toggle(`active`,n),n?t.setAttribute(`aria-current`,`true`):t.removeAttribute(`aria-current`)})},n=new IntersectionObserver(e=>{let n=e.filter(e=>e.isIntersecting).sort((e,t)=>e.boundingClientRect.top-t.boundingClientRect.top);n[0]?.target.id&&t(n[0].target.id)},{rootMargin:`-90px 0px -68% 0px`,threshold:0});e.forEach(e=>n.observe(e)),e[0]?.id&&t(e[0].id)}var o=document.querySelector(`[data-prose-root] .prose-body`);o?.querySelectorAll(`h2[id], h3[id]`).forEach(e=>{let t=document.createElement(`button`);t.type=`button`,t.className=`heading-anchor`,t.setAttribute(`aria-label`,`Copy link to ${e.textContent?.trim()??`section`}`),t.textContent=`#`,t.addEventListener(`click`,async()=>{let n=`${window.location.origin}${window.location.pathname}#${e.id}`;try{await navigator.clipboard.writeText(n),t.textContent=`✓`,setTimeout(()=>t.textContent=`#`,1400)}catch{window.location.hash=e.id}}),e.appendChild(t)}),document.querySelectorAll(`[data-copy-url]`).forEach(e=>{e.addEventListener(`click`,async()=>{try{await navigator.clipboard.writeText(window.location.href);let t=e.textContent;e.textContent=`Copied!`,setTimeout(()=>e.textContent=t,1600)}catch{}})}),document.querySelectorAll(`[data-scroll-top]`).forEach(e=>{e.addEventListener(`click`,()=>{window.scrollTo({top:0,behavior:r.matches?`auto`:`smooth`})})});var s=document.getElementById(`diagram-lightbox`),c=document.getElementById(`lightbox-img`),l=document.getElementById(`lightbox-cap`);s&&c&&(o?.querySelectorAll(`img`).forEach(e=>{let t=()=>{e.naturalHeight>0&&e.naturalHeight<=110&&e.classList.add(`math-equation-img`)};e.complete?t():e.addEventListener(`load`,t,{once:!0}),e.classList.add(`zoomable-diagram`),e.title=`Click to zoom diagram`,e.addEventListener(`click`,()=>{if(c.src=e.currentSrc||e.src,c.alt=e.alt||`Zoomed diagram`,l){let t=e.alt&&e.alt.toLowerCase()!==`image`?e.alt:``;l.textContent=t,l.hidden=!t}s.showModal()})}),s.querySelector(`[data-close-lightbox]`)?.addEventListener(`click`,()=>s.close()),`closedBy`in HTMLDialogElement.prototype||s.addEventListener(`click`,e=>{if(e.target!==s)return;let t=s.getBoundingClientRect();t.top<=e.clientY&&e.clientY<=t.top+t.height&&t.left<=e.clientX&&e.clientX<=t.left+t.width||s.close()}));</script>
