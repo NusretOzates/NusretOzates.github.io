@@ -433,7 +433,7 @@ const hasToc = tocHeadings.length >= 2;
     font-size: 0.78rem;
     color: var(--text-secondary);
     padding: 0.36rem 0.78rem;
-    border-radius: 999px;
+    border-radius: 8px;
     border: 1px solid var(--border-strong);
     background: color-mix(in srgb, var(--surface) 80%, transparent);
     backdrop-filter: blur(8px);
@@ -452,13 +452,13 @@ const hasToc = tocHeadings.length >= 2;
 
   .tag {
     display: inline-block;
-    background: var(--accent-soft);
-    color: var(--accent);
-    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-    padding: 0.2rem 0.65rem;
-    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-strong);
+    padding: 0.2rem 0.58rem;
+    border-radius: 6px;
     font-family: var(--font-mono);
-    font-size: 0.73rem;
+    font-size: 0.72rem;
   }
 
   .tag:hover {
@@ -467,12 +467,12 @@ const hasToc = tocHeadings.length >= 2;
 
   .article-title {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(2.35rem, 5.2vw, 3.85rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    max-width: 24ch;
-    margin: 0 0 1.5rem;
+    font-weight: 700;
+    font-size: clamp(2rem, 4.4vw, 3.15rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    max-width: 26ch;
+    margin: 0 0 1.45rem;
   }
 
   .article-meta-bar {
@@ -845,8 +845,9 @@ const hasToc = tocHeadings.length >= 2;
 
   .related-section h2 {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 1.9rem;
+    font-weight: 700;
+    font-size: 1.55rem;
+    letter-spacing: -0.025em;
     margin: 0 0 1.25rem;
   }
 

@@ -1,4 +1,6 @@
 ---
+import Icon from "./Icon.astro";
+
 interface Props {
   postCount: number;
   talkCount: number;
@@ -10,47 +12,78 @@ const { postCount, talkCount, pubCount } = Astro.props;
 <section class="cinema-runway" data-cinema-runway aria-label="Introduction">
   <div class="cinema-stage">
     <div class="stage-frame" data-stage-frame>
-      <!-- z-scene: Full-bleed 2K Istanbul Bosphorus blue-hour twilight -->
-      <img
-        class="plane plane-scene"
-        data-plane="scene"
-        src="/assets/nb3/hero-scene.webp"
-        alt="Twilight view across the Bosphorus strait in Istanbul from a minimalist terrace"
-        width="2560"
-        height="1440"
-        fetchpriority="high"
-        loading="eager"
-      />
+      <!-- z-scene: Responsive AVIF/WebP Istanbul Bosphorus blue-hour twilight (LCP candidate) -->
+      <picture class="plane-picture plane-picture-scene">
+        <source
+          type="image/avif"
+          srcset="/assets/nb3/hero-scene-800.avif 800w, /assets/nb3/hero-scene-1440.avif 1440w, /assets/nb3/hero-scene-2048.avif 2048w"
+          sizes="100vw"
+        />
+        <source
+          type="image/webp"
+          srcset="/assets/nb3/hero-scene-800.webp 800w, /assets/nb3/hero-scene-1440.webp 1440w, /assets/nb3/hero-scene-2048.webp 2048w"
+          sizes="100vw"
+        />
+        <img
+          class="plane plane-scene"
+          data-plane="scene"
+          src="/assets/nb3/hero-scene-1440.webp"
+          alt="Twilight view across the Bosphorus strait in Istanbul from a minimalist terrace"
+          width="1440"
+          height="810"
+          fetchpriority="high"
+          loading="eager"
+          decoding="sync"
+        />
+      </picture>
 
       <!-- z-title: Monumental Z-sandwiched typography sitting cleanly in the open 55% twilight sky -->
       <div class="plane-title-wrap" data-plane="title">
         <div class="cover-copy">
           <h1 class="cover-title">Nusret Özateş</h1>
           <p class="cover-lede">
-            Machine Learning Engineer building end-to-end systems across NLP, medical imaging, AI agents, and production MLOps.
+            Machine Learning Engineer in Istanbul — working on LLM post-training, evaluation, and agentic research workflows.
           </p>
           <div class="cover-actions">
-            <a class="cover-btn primary" href="#studio">Explore the Studio</a>
-            <a class="cover-btn secondary" href="/posts/">Read {postCount} Articles</a>
+            <a class="cover-btn primary" href="#studio">
+              <span>About Me</span>
+              <Icon name="arrow-down" size={15} class="btn-arrow-down" />
+            </a>
+            <a class="cover-btn secondary" href="/posts/">
+              <span>Read {postCount} Articles</span>
+              <Icon name="arrow-right" size={15} class="btn-arrow-right" />
+            </a>
           </div>
           <p class="cover-facts">
-            {postCount} Articles · {talkCount} Talks · {pubCount} Publications
+            Koç M.Sc. · {postCount} Articles · {talkCount} Talks · {pubCount} Publications
           </p>
         </div>
       </div>
 
       <!-- z-near: Native RGBA architectural concrete columns & obsidian marble parapet -->
-      <img
-        class="plane plane-near"
-        data-plane="near"
-        src="/assets/nb3/hero-fg.webp"
-        alt=""
-        aria-hidden="true"
-        width="2560"
-        height="1440"
-        fetchpriority="high"
-        loading="eager"
-      />
+      <picture class="plane-picture plane-picture-near" aria-hidden="true">
+        <source
+          type="image/avif"
+          srcset="/assets/nb3/hero-fg-800.avif 800w, /assets/nb3/hero-fg-1440.avif 1440w, /assets/nb3/hero-fg-2048.avif 2048w"
+          sizes="100vw"
+        />
+        <source
+          type="image/webp"
+          srcset="/assets/nb3/hero-fg-800.webp 800w, /assets/nb3/hero-fg-1440.webp 1440w, /assets/nb3/hero-fg-2048.webp 2048w"
+          sizes="100vw"
+        />
+        <img
+          class="plane plane-near"
+          data-plane="near"
+          src="/assets/nb3/hero-fg-1440.webp"
+          alt=""
+          aria-hidden="true"
+          width="1440"
+          height="810"
+          loading="eager"
+          decoding="async"
+        />
+      </picture>
     </div>
   </div>
 </section>
@@ -132,7 +165,7 @@ const { postCount, talkCount, pubCount } = Astro.props;
 <style>
   .cinema-runway {
     position: relative;
-    height: 165vh;
+    height: 118vh;
     background: #070c12;
   }
 
@@ -149,6 +182,16 @@ const { postCount, talkCount, pubCount } = Astro.props;
     width: 100%;
     height: 100%;
     overflow: hidden;
+    background-color: #0b2235;
+    background-image:
+      url("data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACQBACdASogABIAPt1mp1AopaMiqAqpEBuJQBUegiOYwVfAI6L2RCW3g549pYAA/s0m281sEwyLod77Vs8YR7BfKfiXfUL6Ce1qCs48a6/kSJ5dCmOIPGmN656Af0i2jZxr36AAAAA="),
+      linear-gradient(180deg, #0d324d 0%, #174667 44%, #10253a 70%, #091119 100%);
+    background-size: cover;
+    background-position: center 58%;
+  }
+
+  .plane-picture {
+    display: contents;
   }
 
   .plane {
@@ -189,10 +232,10 @@ const { postCount, talkCount, pubCount } = Astro.props;
 
   .cover-title {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(3.4rem, min(10.5vw, 15.5dvh), 8.6rem);
-    line-height: 0.94;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    font-size: clamp(2.9rem, min(8.6vw, 13dvh), 6.8rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
     color: #f6f2e8;
     margin: 0 0 clamp(0.85rem, 2dvh, 1.35rem);
   }
@@ -217,19 +260,31 @@ const { postCount, talkCount, pubCount } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.72rem 1.35rem;
-    border-radius: 999px;
-    font-size: 0.92rem;
+    padding: 0.7rem 1.3rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
     font-weight: 600;
     transition:
-      transform 0.18s ease,
+      transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
       background 0.18s ease,
       border-color 0.18s ease,
       color 0.18s ease;
   }
 
   .cover-btn:hover {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+  }
+
+  .cover-btn:active {
+    transform: scale(0.96);
+  }
+
+  .cover-btn:hover :global(.btn-arrow-down) {
+    transform: translateY(2.5px);
+  }
+
+  .cover-btn:hover :global(.btn-arrow-right) {
+    transform: translateX(2.5px);
   }
 
   .cover-btn.primary {

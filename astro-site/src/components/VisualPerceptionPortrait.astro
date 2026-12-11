@@ -13,8 +13,8 @@ const { class: className = "" } = Astro.props;
       alt="Nusret Özateş"
       width="800"
       height="800"
-      loading="eager"
-      decoding="sync"
+      loading="lazy"
+      decoding="async"
     />
     <canvas
       class="vp-canvas"
@@ -38,7 +38,8 @@ const { class: className = "" } = Astro.props;
     </div>
   </div>
 
-  <div class="vp-controls" role="tablist" aria-label="Portrait visual perception passes">
+  <div class="vp-controls" data-vp-controls role="tablist" aria-label="Portrait visual perception passes" style="--active-idx: 0;">
+    <span class="vp-thumb" aria-hidden="true"></span>
     <button type="button" role="tab" aria-selected="true" class="vp-tab active" data-vp-mode="0">
       Relit 2.5D
     </button>
@@ -53,7 +54,7 @@ const { class: className = "" } = Astro.props;
     </button>
   </div>
   <p class="vp-caption">
-    Move pointer across portrait to relight in real time · 3D normal, metric depth, and segmentation maps by Nano Banana 3
+    Move or drag across portrait to relight in real time · 3D normal, depth &amp; segmentation maps by Nano Banana 3
   </p>
 </div>
 
@@ -281,19 +282,22 @@ const { class: className = "" } = Astro.props;
     "/assets/nb3/profile-segment.webp",
   ];
 
-  studios.forEach(async (studio) => {
+  studios.forEach((studio) => {
     const canvas = studio.querySelector<HTMLCanvasElement>("[data-vp-canvas]");
     const frame = studio.querySelector<HTMLElement>("[data-vp-frame]");
     const fallbackImg = studio.querySelector<HTMLImageElement>(".vp-fallback");
     const readout = studio.querySelector<HTMLElement>("[data-vp-readout]");
     const partChip = studio.querySelector<HTMLElement>("[data-vp-part]");
     const legend = studio.querySelector<HTMLElement>("[data-vp-legend]");
+    const controls = studio.querySelector<HTMLElement>("[data-vp-controls]");
     const tabs = Array.from(studio.querySelectorAll<HTMLButtonElement>("[data-vp-mode]"));
     if (!canvas || !frame) return;
 
     let mode = 0;
+    let glReady = false;
     const setMode = (next: number) => {
       mode = next;
+      if (controls) controls.style.setProperty("--active-idx", String(mode));
       tabs.forEach((t, i) => {
         const active = i === mode;
         t.classList.toggle("active", active);
@@ -313,22 +317,28 @@ const { class: className = "" } = Astro.props;
       });
     });
 
-    // Optional offscreen canvas for pixel-accurate hover part lookup in Segment mode
-    let segCtx: CanvasRenderingContext2D | null = null;
-    const segLookupImg = new Image();
-    segLookupImg.crossOrigin = "anonymous";
-    segLookupImg.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = 200;
-      c.height = 200;
-      segCtx = c.getContext("2d", { willReadFrequently: true });
-      segCtx?.drawImage(segLookupImg, 0, 0, 200, 200);
-    };
-    segLookupImg.src = "/assets/nb3/profile-segment.webp";
+    // Defer WebGL2 & texture downloads until the portrait approaches the viewport
+    // so below-the-fold perception maps never compete with the above-the-fold hero LCP.
+    let started = false;
+    const initStudio = async () => {
+      if (started) return;
+      started = true;
 
-    let glReady = false;
-    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
-    if (!gl) return;
+      // Optional offscreen canvas for pixel-accurate hover part lookup in Segment mode
+      let segCtx: CanvasRenderingContext2D | null = null;
+      const segLookupImg = new Image();
+      segLookupImg.crossOrigin = "anonymous";
+      segLookupImg.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = 200;
+        c.height = 200;
+        segCtx = c.getContext("2d", { willReadFrequently: true });
+        segCtx?.drawImage(segLookupImg, 0, 0, 200, 200);
+      };
+      segLookupImg.src = "/assets/nb3/profile-segment.webp";
+
+      const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
+      if (!gl) return;
 
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
     const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
@@ -398,15 +408,33 @@ const { class: className = "" } = Astro.props;
       }
     };
 
+    let sweepStart: number | null = null;
+    let userInteracted = false;
+
     frame.addEventListener("pointerenter", (e) => {
+      userInteracted = true;
+      hovering = true;
+      targetHover = 1;
+      updatePointer(e.clientX, e.clientY);
+    });
+    frame.addEventListener("pointerdown", (e) => {
+      userInteracted = true;
       hovering = true;
       targetHover = 1;
       updatePointer(e.clientX, e.clientY);
     });
     frame.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch" && !hovering) return;
+      userInteracted = true;
       hovering = true;
       targetHover = 1;
       updatePointer(e.clientX, e.clientY);
+    });
+    frame.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "touch") {
+        hovering = false;
+        targetHover = 0;
+      }
     });
     frame.addEventListener("pointerleave", () => {
       hovering = false;
@@ -418,8 +446,11 @@ const { class: className = "" } = Astro.props;
     const io = new IntersectionObserver(
       (entries) => {
         inView = entries[0]?.isIntersecting ?? true;
+        if (inView && sweepStart === null && !userInteracted) {
+          sweepStart = performance.now();
+        }
       },
-      { threshold: 0.05 },
+      { threshold: 0.2 },
     );
     io.observe(frame);
 
@@ -435,10 +466,19 @@ const { class: className = "" } = Astro.props;
         if (isReduced) {
           targetX = -0.32;
           targetY = 0.46;
+          targetHover = 0;
+        } else if (sweepStart !== null && !userInteracted && now - sweepStart < 2200) {
+          // One-time welcome light sweep so visitors immediately recognize real-time 3D relighting
+          const u = (now - sweepStart) / 2200;
+          const easeU = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+          targetX = -0.92 + Math.sin(easeU * Math.PI) * 1.55;
+          targetY = 0.56 - Math.sin(easeU * Math.PI) * 0.24;
+          targetHover = Math.sin(u * Math.PI) * 0.58;
         } else {
           // Subtle balanced softbox fill favoring the natural shadow side at rest
           targetX = -0.26 + Math.sin(t * 0.45) * 0.22;
           targetY = 0.42 + Math.cos(t * 0.35) * 0.14;
+          targetHover = 0;
         }
       }
 
@@ -461,6 +501,22 @@ const { class: className = "" } = Astro.props;
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     };
     requestAnimationFrame(render);
+    };
+
+    if ("IntersectionObserver" in window) {
+      const bootIo = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            bootIo.disconnect();
+            initStudio();
+          }
+        },
+        { rootMargin: "40px 0px" },
+      );
+      bootIo.observe(studio);
+    } else {
+      initStudio();
+    }
   });
 </script>
 
@@ -524,8 +580,8 @@ const { class: className = "" } = Astro.props;
     font-size: 0.68rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 0.28rem 0.6rem;
-    border-radius: 999px;
+    padding: 0.28rem 0.62rem;
+    border-radius: 7px;
     background: rgba(9, 14, 21, 0.72);
     color: #f3efe6;
     border: 1px solid rgba(255, 255, 255, 0.14);
@@ -576,16 +632,33 @@ const { class: className = "" } = Astro.props;
   }
 
   .vp-controls {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.35rem;
     padding: 0.3rem;
     border-radius: 12px;
     background: var(--surface);
     border: 1px solid var(--border);
   }
 
+  .vp-thumb {
+    position: absolute;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    left: 0.3rem;
+    width: calc((100% - 0.6rem) / 4);
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+    transform: translateX(calc(var(--active-idx, 0) * 100%));
+    transition: transform 0.36s cubic-bezier(0.32, 1.16, 0.52, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+
   .vp-tab {
+    position: relative;
+    z-index: 1;
     appearance: none;
     border: 1px solid transparent;
     background: transparent;
@@ -593,13 +666,12 @@ const { class: className = "" } = Astro.props;
     font-family: var(--font-mono);
     font-size: 0.72rem;
     font-weight: 500;
-    padding: 0.5rem 0.35rem;
+    padding: 0.52rem 0.35rem;
     border-radius: 8px;
     cursor: pointer;
     transition:
-      color 0.18s ease,
-      background 0.18s ease,
-      border-color 0.18s ease;
+      color 0.2s ease,
+      transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
     white-space: nowrap;
   }
 
@@ -607,10 +679,12 @@ const { class: className = "" } = Astro.props;
     color: var(--text);
   }
 
+  .vp-tab:active {
+    transform: scale(0.95);
+  }
+
   .vp-tab.active {
-    background: var(--accent-soft);
     color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   }
 
   .vp-caption {

@@ -1,24 +1,24 @@
 :root {
-  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-heading: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-heading: "Bricolage Grotesque", "Geist Variable", "Geist", system-ui, sans-serif;
   --font-body: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Dark-first Obsidian & Aegean Teal Research Lab Palette (no pure #000/#fff) */
-  --bg: #080d13;
-  --bg-elevated: #0e151f;
-  --surface: #121b26;
-  --surface-hover: #172331;
-  --text: #f3efe6;
-  --text-secondary: #c9d2dc;
-  --text-muted: #8a99ad;
-  --accent: #2ec4d6;
-  --accent-hover: #5ad7e6;
-  --accent-soft: rgba(46, 196, 214, 0.13);
-  --gold: #dfa95c;
-  --gold-soft: rgba(223, 169, 92, 0.14);
-  --border: rgba(235, 240, 247, 0.09);
-  --border-strong: rgba(235, 240, 247, 0.16);
+  /* Refined Dark Obsidian & Muted Aegean Slate-Teal Palette (calm, editorial, zero neon) */
+  --bg: #090d12;
+  --bg-elevated: #0e141c;
+  --surface: #121922;
+  --surface-hover: #17202c;
+  --text: #f2efe9;
+  --text-secondary: #c5ced9;
+  --text-muted: #8492a4;
+  --accent: #38b2c4;
+  --accent-hover: #5cc7d6;
+  --accent-soft: rgba(56, 178, 196, 0.11);
+  --gold: #d6a15a;
+  --gold-soft: rgba(214, 161, 90, 0.12);
+  --border: rgba(235, 240, 247, 0.085);
+  --border-strong: rgba(235, 240, 247, 0.155);
 
   --text-code: 0.84rem;
   --text-root: 100%;
@@ -33,16 +33,16 @@
   --bg-elevated: #ede8dd;
   --surface: #fcfaf5;
   --surface-hover: #f2ede2;
-  --text: #111923;
+  --text: #101720;
   --text-secondary: #334152;
-  --text-muted: #5a697b;
-  --accent: #0d6e82;
-  --accent-hover: #095363;
-  --accent-soft: rgba(13, 110, 130, 0.1);
-  --gold: #a46e22;
-  --gold-soft: rgba(164, 110, 34, 0.12);
-  --border: rgba(17, 25, 35, 0.1);
-  --border-strong: rgba(17, 25, 35, 0.18);
+  --text-muted: #586678;
+  --accent: #0e677a;
+  --accent-hover: #0a4f5e;
+  --accent-soft: rgba(14, 103, 122, 0.09);
+  --gold: #9e6b20;
+  --gold-soft: rgba(158, 107, 32, 0.11);
+  --border: rgba(16, 23, 32, 0.1);
+  --border-strong: rgba(16, 23, 32, 0.18);
 }
 
 *,

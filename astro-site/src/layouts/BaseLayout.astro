@@ -29,14 +29,16 @@ const enableAnalytics = import.meta.env.PROD && Boolean(gaId);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="/favicon.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap"
       rel="stylesheet"
     />
     <title>{fullTitle}</title>
+    <slot name="head" />
     <script is:inline>
       const stored = localStorage.getItem("theme");
       if (stored === "light" || stored === "dark") {
@@ -280,7 +282,7 @@ const enableAnalytics = import.meta.env.PROD && Boolean(gaId);
     font-size: 0.82rem;
     color: var(--text-secondary);
     padding: 0.35rem 0.75rem;
-    border-radius: 999px;
+    border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--surface);
   }

@@ -1,0 +1,48 @@
+---
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 26, class: className = "" } = Astro.props;
+---
+
+<svg
+  class:list={["brand-mark", className]}
+  width={size}
+  height={size}
+  viewBox="0 0 32 32"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+>
+  <rect
+    x="1.5"
+    y="1.5"
+    width="29"
+    height="29"
+    rx="8"
+    fill="var(--surface)"
+    stroke="var(--border-strong)"
+    stroke-width="1.4"
+  />
+  <!-- Geometric N -->
+  <path
+    d="M8.5 22.5V10.5L16.5 22.5V10.5"
+    stroke="currentColor"
+    stroke-width="2.1"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Minimal O aperture paired with twin Turkish umlaut dots in warm gold -->
+  <circle cx="22.4" cy="18.1" r="3.9" stroke="var(--accent)" stroke-width="2" />
+  <circle cx="20.7" cy="10.8" r="1.2" fill="var(--gold)" />
+  <circle cx="24.1" cy="10.8" r="1.2" fill="var(--gold)" />
+</svg>
+
+<style>
+  .brand-mark {
+    display: inline-block;
+    flex-shrink: 0;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+</style>

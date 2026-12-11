@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CinemaHero from "../components/CinemaHero.astro";
 import VisualPerceptionPortrait from "../components/VisualPerceptionPortrait.astro";
+import Icon, { type IconName } from "../components/Icon.astro";
 import { getCollection } from "astro:content";
 import { extractPostMeta } from "../utils/postMeta";
 
@@ -10,36 +11,43 @@ const talks = (await getCollection("talks")).sort((a, b) => b.data.date.valueOf(
 const videos = (await getCollection("videos")).sort((a, b) => a.id.localeCompare(b.id));
 const publications = await getCollection("publications");
 
-const featuredPosts = posts.slice(0, 6).map((post) => ({
+const featuredPosts = posts.slice(0, 4).map((post) => ({
   post,
   meta: extractPostMeta(post.body, post.data.description),
 }));
-const recentTalks = talks.slice(0, 6);
+const leadPost = featuredPosts[0];
+const secondaryPosts = featuredPosts.slice(1);
+const recentTalks = talks.slice(0, 3);
 
-const socials = [
-  { label: "GitHub", href: "https://github.com/NusretOzates" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/nusret-ozates/" },
-  { label: "YouTube", href: "https://youtube.com/@mnusretozates" },
-  { label: "Medium", href: "https://medium.com/@m.nusret.ozates" },
-  { label: "Email", href: "mailto:m.nusret.ozates@gmail.com" },
+const socials: { label: string; href: string; icon: IconName }[] = [
+  { label: "GitHub", href: "https://github.com/NusretOzates", icon: "github" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/nusret-ozates/", icon: "linkedin" },
+  { label: "YouTube", href: "https://youtube.com/@mnusretozates", icon: "youtube" },
+  { label: "Medium", href: "https://medium.com/@m.nusret.ozates", icon: "medium" },
+  { label: "Email", href: "mailto:m.nusret.ozates@gmail.com", icon: "mail" },
 ];
 
-const domains = [
+const chapters: { tag: string; title: string; detail: string; icon: IconName }[] = [
   {
-    title: "NLP & Large Language Models",
-    detail: "Transformer architectures, Turkish LLM evaluation, test-time compute, and domain adaptation.",
+    tag: "Now",
+    title: "AI Foundation · Trendyol Core NLP & LLM",
+    detail:
+      "Curating SFT datasets, running post-training, and designing evaluations that hold up in production.",
+    icon: "layers",
   },
   {
-    title: "Medical Imaging & Pathology AI",
-    detail: "Clinical pathology report analysis, gland segmentation, and reliable healthcare ML systems.",
+    tag: "Exploring",
+    title: "Agentic Dev & Research",
+    detail:
+      "Working on agentic development workflows and agent-assisted research — pairing autonomous tools with tight engineering constraints and real evaluation.",
+    icon: "sparkles",
   },
   {
-    title: "Personalized AI Agents",
-    detail: "Tool-using workflows, multimodal perception pipelines, and controllable agentic systems.",
-  },
-  {
-    title: "Production MLOps",
-    detail: "Request batching, Kafka telemetry, Dockerized inference, Slurm training, and Vertex AI pipelines.",
+    tag: "Roots",
+    title: "Koç M.Sc. · Papers & Stage",
+    detail:
+      "KUIS AI lab alumnus (AJCP 2025 clinical pathology LLMs, IEEE ICDMW), GCP Professional ML Engineer, sharing 27 technical essays, 24 talks, and YouTube walkthroughs.",
+    icon: "scan",
   },
 ];
 
@@ -60,9 +68,19 @@ function makeBibtex(pub: (typeof publications)[number]) {
 
 <BaseLayout
   title="Nusret Özateş"
-  description="Machine Learning Engineer — NLP, medical imaging, AI agents, and production MLOps."
+  description="Machine Learning Engineer in Istanbul — LLM post-training, evaluation, agentic development & research, clinical pathology NLP, and production MLOps."
   overlayHeader={true}
 >
+  <Fragment slot="head">
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imagesrcset="/assets/nb3/hero-scene-800.avif 800w, /assets/nb3/hero-scene-1440.avif 1440w, /assets/nb3/hero-scene-2048.avif 2048w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+  </Fragment>
   <CinemaHero postCount={posts.length} talkCount={talks.length} pubCount={publications.length} />
 
   <!-- Interactive Visual Perception Studio & Bio -->
@@ -73,16 +91,31 @@ function makeBibtex(pub: (typeof publications)[number]) {
       </div>
 
       <div class="studio-copy">
-        <h2 class="display-h2">From raw data and research papers to reliable production systems.</h2>
+        <p class="story-eyebrow">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>Istanbul · ML &amp; LLM Engineering</span>
+        </p>
+        <h2 class="display-h2">Shaping LLMs from SFT data to production evaluation.</h2>
         <p class="studio-lede">
-          I am Muhammet Nusret Özateş, a Machine Learning Engineer working across natural language processing, clinical medical imaging, AI agents, and MLOps infrastructure. I care about systems that hold up beyond benchmarks — clean data pipelines, rigorous evaluation, and fast inference.
+          I'm Muhammet Nusret Özateş, a Machine Learning Engineer working across the full LLM post-training loop — preparing SFT datasets, running training, and building evaluations that reflect real-world behavior. Currently, I focus on <strong>AI Foundation</strong> within Trendyol's Core NLP &amp; LLM team.
+        </p>
+        <p class="studio-lede secondary">
+          Lately I've also been deep into <strong>agentic development</strong> and <strong>agent-assisted research</strong> — exploring how agents accelerate experimentation and engineering without losing rigor. Before Trendyol, I completed my M.Sc. at Koç University's KUIS AI lab researching Turkish clinical pathology LLMs after years building cloud MLOps systems.
         </p>
 
-        <div class="domain-grid">
-          {domains.map((d) => (
-            <div class="domain-card">
-              <h3>{d.title}</h3>
-              <p>{d.detail}</p>
+        <div class="chapter-list">
+          {chapters.map((c) => (
+            <div class="chapter-row">
+              <span class="chapter-icon" aria-hidden="true">
+                <Icon name={c.icon} size={17} />
+              </span>
+              <div class="chapter-body">
+                <div class="chapter-head">
+                  <span class="chapter-tag">{c.tag}</span>
+                  <h3>{c.title}</h3>
+                </div>
+                <p>{c.detail}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -94,7 +127,8 @@ function makeBibtex(pub: (typeof publications)[number]) {
               target={s.href.startsWith("http") ? "_blank" : undefined}
               rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
             >
-              {s.label}
+              <Icon name={s.icon} size={14} />
+              <span>{s.label}</span>
             </a>
           ))}
         </div>
@@ -124,11 +158,13 @@ function makeBibtex(pub: (typeof publications)[number]) {
               <div class="pub-actions">
                 {pub.data.links.map((link) => (
                   <a class="pill-btn primary" href={link.href} target="_blank" rel="noopener noreferrer">
-                    Read Paper ({link.label}) →
+                    <span>Read Paper ({link.label})</span>
+                    <Icon name="arrow-up-right" size={13} />
                   </a>
                 ))}
                 <button type="button" class="pill-btn" data-copy-bib={bib}>
-                  Copy BibTeX
+                  <Icon name="copy" size={13} />
+                  <span>Copy BibTeX</span>
                 </button>
               </div>
             </article>
@@ -144,19 +180,47 @@ function makeBibtex(pub: (typeof publications)[number]) {
       <div class="section-head-row">
         <div>
           <h2 id="writing-heading" class="display-h2">Selected writing</h2>
-          <p class="section-sub">Deep dives on model internals, software craft, and MLOps infrastructure.</p>
+          <p class="section-sub">A curated shelf of recent notes on model internals, LLM reasoning, and production ML.</p>
         </div>
-        <a class="all-link" href="/posts/">All {posts.length} articles →</a>
+        <a class="all-link" href="/posts/">
+          <span>Explore all {posts.length} articles</span>
+          <Icon name="arrow-right" size={14} />
+        </a>
       </div>
 
-      <div class="writing-bento">
-        {featuredPosts.map(({ post, meta }, idx) => (
-          <a class:list={["post-card", { "is-lead": idx === 0 }]} href={`/posts/${post.id}/`}>
-            {post.data.image && idx === 0 && (
-              <div class="post-thumb">
-                <img src={`/posts/${post.id}/${post.data.image}`} alt="" loading="lazy" />
+      {leadPost && (
+        <a class="lead-spotlight" href={`/posts/${leadPost.post.id}/`}>
+          {leadPost.post.data.image && (
+            <div class="lead-thumb">
+              <img src={`/posts/${leadPost.post.id}/${leadPost.post.data.image}`} alt="" loading="lazy" />
+            </div>
+          )}
+          <div class="lead-inner">
+            <div class="post-meta">
+              <span>
+                <time datetime={leadPost.post.data.date.toISOString()}>
+                  {leadPost.post.data.date.toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                </time>
+                {" · "}
+                {leadPost.meta.readingTime} min read
+              </span>
+              <div class="post-tags">
+                {leadPost.post.data.categories.slice(0, 3).map((c) => <span>{c}</span>)}
               </div>
-            )}
+            </div>
+            <h3>{leadPost.post.data.title}</h3>
+            {leadPost.meta.excerpt && <p class="post-desc">{leadPost.meta.excerpt}</p>}
+            <span class="read-cue">
+              <span>Read essay</span>
+              <Icon name="arrow-right" size={14} />
+            </span>
+          </div>
+        </a>
+      )}
+
+      <div class="writing-trio">
+        {secondaryPosts.map(({ post, meta }) => (
+          <a class="post-card" href={`/posts/${post.id}/`}>
             <div class="post-inner">
               <div class="post-meta">
                 <span>
@@ -187,7 +251,10 @@ function makeBibtex(pub: (typeof publications)[number]) {
           <h2 id="talks-heading" class="display-h2">Talks and workshops</h2>
           <p class="section-sub">Sharing practical ML engineering across summits, universities, and open-source meetups.</p>
         </div>
-        <a class="all-link" href="/talks/">All {talks.length} talks →</a>
+        <a class="all-link" href="/talks/">
+          <span>All {talks.length} talks</span>
+          <Icon name="arrow-right" size={14} />
+        </a>
       </div>
 
       <div class="talks-grid">
@@ -224,7 +291,10 @@ function makeBibtex(pub: (typeof publications)[number]) {
           <h2 id="videos-heading" class="display-h2">Video series</h2>
           <p class="section-sub">Conversations on AI engineering and Turkish-language LLM evaluation walkthroughs.</p>
         </div>
-        <a class="all-link" href="/videos/">Watch all series →</a>
+        <a class="all-link" href="/videos/">
+          <span>Watch all series</span>
+          <Icon name="arrow-right" size={14} />
+        </a>
       </div>
 
       <div class="videos-grid">
@@ -238,7 +308,9 @@ function makeBibtex(pub: (typeof publications)[number]) {
               <div class="video-thumb">
                 <img src={video.data.thumbnail} alt={video.data.title} loading="lazy" />
                 <span class="video-kind">{isSingle ? "Video" : "Playlist"}</span>
-                <span class="play-badge" aria-hidden="true">▶</span>
+                <span class="play-badge" aria-hidden="true">
+                  <Icon name="play" size={16} />
+                </span>
               </div>
               <div class="video-info">
                 <h3>{video.data.title}</h3>
@@ -259,11 +331,14 @@ function makeBibtex(pub: (typeof publications)[number]) {
       if (!bib) return;
       try {
         await navigator.clipboard.writeText(bib);
-        const orig = btn.textContent;
-        btn.textContent = "Copied BibTeX";
+        const label = btn.querySelector("span");
+        const orig = label?.textContent ?? btn.textContent;
+        if (label) label.textContent = "Copied BibTeX";
+        else btn.textContent = "Copied BibTeX";
         btn.classList.add("copied");
         setTimeout(() => {
-          btn.textContent = orig;
+          if (label && orig) label.textContent = orig;
+          else if (orig) btn.textContent = orig;
           btn.classList.remove("copied");
         }, 1800);
       } catch {
@@ -282,11 +357,11 @@ function makeBibtex(pub: (typeof publications)[number]) {
 
   .display-h2 {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(2.1rem, 4vw, 3.1rem);
-    line-height: 1.08;
-    letter-spacing: -0.015em;
-    margin: 0 0 0.65rem;
+    font-weight: 700;
+    font-size: clamp(1.85rem, 3.4vw, 2.55rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    margin: 0 0 0.6rem;
   }
 
   .section-sub {
@@ -310,23 +385,40 @@ function makeBibtex(pub: (typeof publications)[number]) {
   }
 
   .all-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
     font-family: var(--font-mono);
-    font-size: 0.82rem;
-    color: var(--accent);
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-    background: var(--accent-soft);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    padding: 0.46rem 0.88rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
     white-space: nowrap;
+    transition:
+      border-color 0.16s ease,
+      color 0.16s ease,
+      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   .all-link:hover {
-    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
   }
 
-  /* Studio / Bio Section */
+  .all-link:hover :global(.ui-icon) {
+    transform: translateX(2.5px);
+  }
+
+  .all-link:active {
+    transform: scale(0.96);
+  }
+
+  /* Studio / Story Section */
   .studio-section {
-    padding: clamp(4rem, 8vw, 6.5rem) 0 3.5rem;
+    padding: clamp(4rem, 8vw, 6.25rem) 0 3.75rem;
     scroll-margin-top: 4.5rem;
   }
 
@@ -337,37 +429,125 @@ function makeBibtex(pub: (typeof publications)[number]) {
     align-items: start;
   }
 
-  .studio-lede {
-    font-size: 1.06rem;
-    line-height: 1.72;
-    color: var(--text-secondary);
-    margin: 0 0 1.85rem;
+  .story-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
   }
 
-  .domain-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem;
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+    animation: gentlePulse 2.8s ease-in-out infinite;
+  }
+
+  @keyframes gentlePulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(0.88);
+    }
+  }
+
+  .studio-lede {
+    font-size: 1.04rem;
+    line-height: 1.72;
+    color: var(--text-secondary);
+    margin: 0 0 1rem;
+  }
+
+  .studio-lede strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .studio-lede.secondary {
+    font-size: 0.96rem;
+    color: var(--text-muted);
+    margin-bottom: 1.7rem;
+  }
+
+  .chapter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
     margin-bottom: 1.85rem;
   }
 
-  .domain-card {
-    padding: 1.1rem 1.15rem;
-    border-radius: 14px;
+  .chapter-row {
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    gap: 0.95rem;
+    align-items: start;
+    padding: 0.95rem 1.05rem;
+    border-radius: 12px;
     background: var(--surface);
     border: 1px solid var(--border);
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease,
+      transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .domain-card h3 {
-    margin: 0 0 0.35rem;
+  .chapter-row:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+    transform: translateX(3px);
+  }
+
+  .chapter-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+
+  .chapter-row:hover .chapter-icon :global(.ui-icon) {
+    transform: scale(1.1);
+  }
+
+  .chapter-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.25rem;
+  }
+
+  .chapter-tag {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .chapter-row h3 {
+    margin: 0;
     font-size: 0.96rem;
     color: var(--text);
   }
 
-  .domain-card p {
+  .chapter-row p {
     margin: 0;
-    font-size: 0.86rem;
-    line-height: 1.52;
+    font-size: 0.85rem;
+    line-height: 1.55;
     color: var(--text-muted);
   }
 
@@ -378,23 +558,30 @@ function makeBibtex(pub: (typeof publications)[number]) {
   }
 
   .studio-socials a {
-    font-size: 0.86rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
     font-weight: 500;
     color: var(--text-secondary);
-    padding: 0.48rem 0.95rem;
-    border-radius: 999px;
+    padding: 0.48rem 0.88rem;
+    border-radius: 8px;
     border: 1px solid var(--border-strong);
     background: var(--surface);
     transition:
       border-color 0.16s ease,
       color 0.16s ease,
-      transform 0.16s ease;
+      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   .studio-socials a:hover {
     border-color: var(--accent);
     color: var(--accent);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+  }
+
+  .studio-socials a:active {
+    transform: scale(0.96);
   }
 
   /* Generic Section Spacing */
@@ -460,10 +647,11 @@ function makeBibtex(pub: (typeof publications)[number]) {
     appearance: none;
     display: inline-flex;
     align-items: center;
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
+    gap: 0.4rem;
+    padding: 0.44rem 0.84rem;
+    border-radius: 8px;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 500;
     border: 1px solid var(--border-strong);
     background: var(--bg-elevated);
@@ -472,12 +660,18 @@ function makeBibtex(pub: (typeof publications)[number]) {
     transition:
       border-color 0.16s ease,
       color 0.16s ease,
-      background 0.16s ease;
+      background 0.16s ease,
+      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   .pill-btn:hover {
     border-color: var(--accent);
     color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .pill-btn:active {
+    transform: scale(0.96);
   }
 
   .pill-btn.primary {
@@ -491,8 +685,85 @@ function makeBibtex(pub: (typeof publications)[number]) {
     color: #10b981;
   }
 
-  /* Writing Bento */
-  .writing-bento {
+  /* Curated Writing Shelf */
+  .lead-spotlight {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.05fr) 1.15fr;
+    gap: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    margin-bottom: 1.15rem;
+    transition:
+      transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+      border-color 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .lead-spotlight:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+    background: var(--surface-hover);
+  }
+
+  .lead-spotlight:active {
+    transform: scale(0.99);
+  }
+
+  .lead-thumb {
+    min-height: 220px;
+    overflow: hidden;
+    background: var(--bg-elevated);
+    border-right: 1px solid var(--border);
+  }
+
+  .lead-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lead-spotlight:hover .lead-thumb img {
+    transform: scale(1.03);
+  }
+
+  .lead-inner {
+    padding: 1.65rem 1.8rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .lead-inner h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    line-height: 1.24;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+
+  .read-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--accent);
+  }
+
+  .lead-spotlight:hover .read-cue :global(.ui-icon) {
+    transform: translateX(3px);
+  }
+
+  .writing-trio {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.15rem;
@@ -507,7 +778,7 @@ function makeBibtex(pub: (typeof publications)[number]) {
     border: 1px solid var(--border);
     color: var(--text);
     transition:
-      transform 0.2s ease,
+      transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
       border-color 0.2s ease,
       background 0.2s ease;
   }
@@ -518,22 +789,8 @@ function makeBibtex(pub: (typeof publications)[number]) {
     background: var(--surface-hover);
   }
 
-  .post-card.is-lead {
-    grid-column: span 2;
-  }
-
-  .post-thumb {
-    aspect-ratio: 21 / 9;
-    overflow: hidden;
-    background: var(--bg-elevated);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .post-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  .post-card:active {
+    transform: scale(0.985);
   }
 
   .post-inner {
@@ -560,10 +817,11 @@ function makeBibtex(pub: (typeof publications)[number]) {
   }
 
   .post-tags span {
-    padding: 0.14rem 0.5rem;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent);
+    padding: 0.14rem 0.46rem;
+    border-radius: 5px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
     font-size: 0.68rem;
   }
 
@@ -768,27 +1026,26 @@ function makeBibtex(pub: (typeof publications)[number]) {
       display: flex;
       justify-content: center;
     }
-    .writing-bento {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .lead-spotlight {
+      grid-template-columns: 1fr;
     }
-    .post-card.is-lead {
-      grid-column: span 2;
+    .lead-thumb {
+      aspect-ratio: 16 / 9;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
     }
+    .writing-trio,
     .talks-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 640px) {
-    .domain-grid,
     .pub-grid,
-    .writing-bento,
+    .writing-trio,
     .talks-grid,
     .videos-grid {
       grid-template-columns: 1fr;
-    }
-    .post-card.is-lead {
-      grid-column: span 1;
     }
   }
 </style>

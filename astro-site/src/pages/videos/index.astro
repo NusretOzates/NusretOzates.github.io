@@ -102,10 +102,11 @@ const singleCount = videos.filter((v) => v.data.kind === "video").length;
 
   .videos-hero h1 {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(2.8rem, 6vw, 4.4rem);
-    line-height: 1.02;
-    margin: 0 0 0.9rem;
+    font-weight: 700;
+    font-size: clamp(2.35rem, 5vw, 3.6rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    margin: 0 0 0.85rem;
   }
 
   .videos-lede {
@@ -126,19 +127,20 @@ const singleCount = videos.filter((v) => v.data.kind === "video").length;
   .yt-channel-cta {
     display: inline-flex;
     align-items: center;
-    padding: 0.72rem 1.3rem;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
-    color: var(--accent);
+    padding: 0.68rem 1.2rem;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 500;
     white-space: nowrap;
   }
 
   .yt-channel-cta:hover {
-    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .page {
