@@ -2,6 +2,7 @@
 title: "Unleashing the Future of AI-Powered QA Chatbots: Streamlit + Langchain Retrieval QA + ChatGPT"
 date: 2023-07-27
 categories: [llm, ml]
+description: "Build a document question-answering chatbot with Streamlit, LangChain, and retrieval over your own files."
 image: "img_0.png"
 mediumUrl: "https://medium.com/@m.nusret.ozates/unleashing-the-future-of-ai-powered-qa-chatbots-streamlit-langchain-retrieval-qa-chatgpt-53c0dd8876ed"
 ---

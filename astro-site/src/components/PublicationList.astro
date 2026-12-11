@@ -1,0 +1,212 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Icon from "./Icon.astro";
+
+interface Props {
+  expanded?: boolean;
+}
+
+const { expanded = false } = Astro.props;
+const publications = (await getCollection("publications")).sort(
+  (a, b) => b.data.year - a.data.year,
+);
+
+function makeBibtex(pub: CollectionEntry<"publications">["data"]) {
+  const venueFields = pub.type === "article"
+    ? { journal: pub.journal, volume: pub.volume, number: pub.issue }
+    : { booktitle: pub.booktitle, publisher: pub.publisher, address: pub.location };
+
+  const fields = {
+    title: `{${pub.title}}`,
+    author: pub.authors.map(({ given, family }) => `${family}, ${given}`).join(" and "),
+    ...venueFields,
+    year: pub.year,
+    pages: pub.pages.replace("–", "--"),
+    doi: pub.doi,
+    url: `https://doi.org/${pub.doi}`,
+  };
+
+  const lines = Object.entries(fields).map(([key, value]) => `  ${key} = {${value}}`);
+  return `@${pub.type}{${pub.key},\n${lines.join(",\n")}\n}\n`;
+}
+---
+
+<ol class="publications" role="list">
+  {publications.map(({ data: pub }) => {
+    const doiUrl = `https://doi.org/${pub.doi}`;
+    const bibtex = makeBibtex(pub);
+    const venue = pub.type === "article"
+      ? `${pub.journal} · Vol. ${pub.volume}, No. ${pub.issue}`
+      : `${pub.booktitle} · ${pub.location}`;
+    return (
+      <li class="publication">
+        <time class="publication-year" datetime={String(pub.year)}>{pub.year}</time>
+        <article class="publication-body">
+          <p class="publication-venue">{venue}</p>
+          <h3><a href={doiUrl}>{pub.title}</a></h3>
+          <p class="publication-authors">
+            {pub.authors.map(({ given, family, highlight }, index) => (
+              <>{index > 0 && ", "}{highlight
+                ? <strong>{given} {family}</strong>
+                : `${given} ${family}`}</>
+            ))}
+          </p>
+          {expanded && <p class="publication-summary">{pub.summary}</p>}
+          <div class="publication-actions">
+            <a class="publication-action" href={doiUrl} aria-label={`DOI for ${pub.title}`}>
+              <Icon name="arrow-up-right" size={15} />
+              {expanded ? `DOI ${pub.doi}` : "Read paper (DOI)"}
+            </a>
+            <button class="publication-action" type="button" data-copy-citation={bibtex} hidden>
+              <Icon name="copy" size={15} />
+              <span>Copy BibTeX</span>
+            </button>
+            <a
+              class="publication-action"
+              data-download-citation
+              href={`data:application/x-bibtex;charset=utf-8,${encodeURIComponent(bibtex)}`}
+              download={`${pub.key}.bib`}
+            >
+              Download BibTeX
+            </a>
+            <span class="citation-status" data-citation-status role="status"></span>
+          </div>
+        </article>
+      </li>
+    );
+  })}
+</ol>
+
+<script>
+  function bindCitationButtons() {
+    document.querySelectorAll<HTMLButtonElement>("button[data-copy-citation]").forEach((button) => {
+      const actions = button.parentElement;
+      const download = actions?.querySelector<HTMLAnchorElement>("[data-download-citation]");
+      const status = actions?.querySelector<HTMLElement>("[data-citation-status]");
+      const citation = button.dataset.copyCitation;
+      if (!download || !status || !citation || !navigator.clipboard?.writeText || !button.hidden) return;
+
+      button.hidden = false;
+      download.hidden = true;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(citation);
+          status.textContent = "BibTeX copied.";
+        } catch {
+          download.hidden = false;
+          status.textContent = "Clipboard unavailable. Download the BibTeX file.";
+        }
+      });
+    });
+  }
+
+  bindCitationButtons();
+  document.addEventListener("astro:page-load", bindCitationButtons);
+</script>
+
+<style>
+  .publications {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .publication {
+    display: grid;
+    grid-template-columns: clamp(5.5rem, 16vw, 11rem) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2.75rem);
+    padding: clamp(1.5rem, 4vw, 2.65rem) 0;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .publication-year {
+    color: var(--gold);
+    font: 550 clamp(2.25rem, 5vw, 4.55rem) / 1 var(--font-display);
+    letter-spacing: -0.075em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .publication-body h3 {
+    max-width: 34ch;
+    margin: 0.6rem 0;
+    font-size: clamp(1.4rem, 3vw, 2.05rem);
+    letter-spacing: -0.04em;
+  }
+
+  .publication-body h3 a {
+    color: inherit;
+  }
+
+  .publication-body h3 a:hover {
+    color: var(--accent-hover);
+  }
+
+  .publication-venue {
+    margin: 0;
+    color: var(--text-muted);
+    font: 550 0.74rem / 1.65 var(--font-mono);
+    letter-spacing: 0.025em;
+  }
+
+  .publication-authors,
+  .publication-summary {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--text-secondary);
+  }
+
+  .publication-authors strong {
+    color: var(--text);
+  }
+
+  .publication-summary {
+    max-width: 66ch;
+    margin-top: 0.9rem;
+  }
+
+  .publication-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 1.35rem;
+    margin-top: 0.7rem;
+  }
+
+  .publication-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font: 600 0.83rem / 1.4 var(--font-body);
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .publication-action:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .publication-action[hidden] {
+    display: none;
+  }
+
+  .citation-status {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 560px) {
+    .publication {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+  }
+</style>

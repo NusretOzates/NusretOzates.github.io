@@ -54,15 +54,30 @@ const publications = defineCollection({
   loader: glob({ base: "./src/content/publications", pattern: "**/*.{yaml,yml,json}" }),
   schema: z.object({
     title: z.string(),
-    authors: z.string(),
-    venue: z.string(),
-    links: z.array(
-      z.object({
-        label: z.string(),
-        href: z.string().url(),
-      }),
-    ),
-  }),
+    authors: z.array(z.object({
+      given: z.string(),
+      family: z.string(),
+      highlight: z.boolean().optional(),
+    })).min(1),
+    year: z.number().int(),
+    key: z.string(),
+    doi: z.string(),
+    pages: z.string(),
+    summary: z.string(),
+  }).and(z.discriminatedUnion("type", [
+    z.object({
+      type: z.literal("article"),
+      journal: z.string(),
+      volume: z.number().int(),
+      issue: z.number().int(),
+    }),
+    z.object({
+      type: z.literal("inproceedings"),
+      booktitle: z.string(),
+      publisher: z.string(),
+      location: z.string(),
+    }),
+  ])),
 });
 
 export const collections = { posts, notes, talks, videos, publications };

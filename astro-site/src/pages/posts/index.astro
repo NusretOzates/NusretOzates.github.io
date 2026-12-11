@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArchiveImage from "../../components/ArchiveImage.astro";
 import { getCollection } from "astro:content";
 import { extractPostMeta } from "../../utils/postMeta";
 
@@ -56,6 +57,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
         <input
           type="search"
           id="post-filter-input"
+          autocomplete="off"
           placeholder="Filter articles by title, keyword, or topic…"
           aria-label="Filter articles"
         />
@@ -72,11 +74,11 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     </div>
 
     <div class="filters" id="category-filters" role="group" aria-label="Filter articles by topic">
-      <button type="button" class="filter active" data-category="all">
+      <button type="button" class="filter active" data-category="all" aria-pressed="true">
         All <span>{posts.length}</span>
       </button>
       {categories.map(([cat, count]) => (
-        <button type="button" class="filter" data-category={cat}>
+        <button type="button" class="filter" data-category={cat} aria-pressed="false">
           {cat} <span>{count}</span>
         </button>
       ))}
@@ -95,7 +97,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
       >
         {leadPost.image && (
           <div class="lead-media">
-            <img src={leadPost.image} alt="" loading="eager" />
+            <ArchiveImage src={leadPost.image} alt="" loading="eager" sizes="(max-width: 980px) 100vw, (max-width: 1216px) 52vw, 37rem" />
           </div>
         )}
         <div class="lead-body">
@@ -129,7 +131,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
         >
           {post.image && (
             <div class="card-media">
-              <img src={post.image} alt="" loading="lazy" />
+              <ArchiveImage src={post.image} alt="" loading="lazy" sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, (max-width: 1216px) 33vw, 24rem" />
             </div>
           )}
           <div class="card-body">
@@ -200,12 +202,9 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
   const indexItems = Array.from(document.querySelectorAll<HTMLElement>("#index-view li"));
   const yearSections = Array.from(document.querySelectorAll<HTMLElement>("[data-year-section]"));
 
-  let activeCategory = new URLSearchParams(window.location.search).get("category") || "all";
+  let activeCategory = "all";
   let activeView: "cards" | "index" = "cards";
-
-  if (!buttons.some((b) => b.dataset.category === activeCategory)) {
-    activeCategory = "all";
-  }
+  let editingQuery = false;
 
   const matches = (el: HTMLElement, query: string) => {
     const cats = (el.dataset.categories ?? "").split(" ");
@@ -219,7 +218,11 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     const q = (input?.value ?? "").trim().toLowerCase();
     const isFiltering = activeCategory !== "all" || q.length > 0;
 
-    buttons.forEach((b) => b.classList.toggle("active", b.dataset.category === activeCategory));
+    buttons.forEach((b) => {
+      const active = b.dataset.category === activeCategory;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
     viewBtns.forEach((b) => {
       const active = b.dataset.view === activeView;
       b.classList.toggle("active", active);
@@ -262,9 +265,41 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     }
   };
 
+  const restoreFromUrl = () => {
+    const params = new URLSearchParams(window.location.search);
+    const category = params.get("category") ?? "all";
+    activeCategory = buttons.some((button) => button.dataset.category === category)
+      ? category
+      : "all";
+    activeView = params.get("view") === "index" ? "index" : "cards";
+    if (input) input.value = params.get("q") ?? "";
+    editingQuery = false;
+    apply();
+  };
+
+  const syncUrl = (replace = false) => {
+    const url = new URL(window.location.href);
+    const query = input?.value.trim() ?? "";
+    for (const [key, value] of [
+      ["category", activeCategory === "all" ? "" : activeCategory],
+      ["view", activeView === "cards" ? "" : activeView],
+      ["q", query],
+    ]) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href === window.location.href) return false;
+
+    if (replace) window.history.replaceState(window.history.state, "", url);
+    else window.history.pushState(window.history.state, "", url);
+    return true;
+  };
+
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
       activeCategory = btn.dataset.category ?? "all";
+      editingQuery = false;
+      syncUrl();
       apply();
     });
   });
@@ -272,12 +307,21 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
   viewBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       activeView = btn.dataset.view === "index" ? "index" : "cards";
+      editingQuery = false;
+      syncUrl();
       apply();
     });
   });
 
-  input?.addEventListener("input", apply);
-  apply();
+  input?.addEventListener("input", () => {
+    if (syncUrl(editingQuery)) editingQuery = true;
+    apply();
+  });
+  input?.addEventListener("change", () => {
+    editingQuery = false;
+  });
+  window.addEventListener("popstate", restoreFromUrl);
+  restoreFromUrl();
 </script>
 
 <style>
@@ -288,7 +332,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     background: var(--bg-elevated);
   }
 
-  .archive-hero-bg {
+  :global([data-theme="light"]) .archive-hero-bg {
     position: absolute;
     inset: 0;
     background:
@@ -421,7 +465,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
   }
 
   .filter span {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     opacity: 0.7;
   }
 
@@ -470,7 +514,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     overflow: hidden;
   }
 
-  .lead-media img {
+  .lead-media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -478,7 +522,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     transition: transform 0.45s ease;
   }
 
-  .lead-card:hover .lead-media img {
+  .lead-card:hover .lead-media :global(img) {
     transform: scale(1.03);
   }
 
@@ -496,7 +540,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     align-items: center;
     gap: 0.6rem 0.9rem;
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
   }
 
@@ -581,7 +625,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     border-bottom: 1px solid var(--border);
   }
 
-  .card-media img {
+  .card-media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -589,7 +633,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     transition: transform 0.4s ease;
   }
 
-  .card:hover .card-media img {
+  .card:hover .card-media :global(img) {
     transform: scale(1.04);
   }
 
@@ -606,7 +650,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     justify-content: space-between;
     align-items: center;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--text-muted);
   }
 
@@ -640,7 +684,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
     border: 1px solid var(--border);
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     padding: 0.14rem 0.46rem;
     border-radius: 5px;
   }
@@ -726,7 +770,7 @@ const years = [...new Set(posts.map((p) => p.year))].sort((a, b) => b - a);
   .index-tags em {
     font-style: normal;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     padding: 0.14rem 0.5rem;
     border-radius: 999px;
     background: var(--accent-soft);

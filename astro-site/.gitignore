@@ -1,5 +1,7 @@
 # build output
 dist/
+dist-editorial/
+dist-hybrid/
 # generated types
 .astro/
 

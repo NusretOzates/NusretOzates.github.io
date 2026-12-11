@@ -2,15 +2,15 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title="Search" description="Search articles, talks, and engineering notes.">
+<BaseLayout title="Search" description="Search articles and engineering notes.">
   <div class="search-page">
     <header class="search-head">
       <h1>Search</h1>
-      <p>Full-text search across all articles and notes (or press <kbd>⌘K</kbd> anywhere).</p>
+      <p>Full-text search across all articles and notes (press <kbd>Ctrl K</kbd> or <kbd>⌘ K</kbd> anywhere).</p>
     </header>
     <div id="search" class="search-box"></div>
     <p id="search-unavailable" class="search-unavailable" hidden>
-      Search index is not available yet. Run <code>npm run build</code> in <code>astro-site/</code>, then restart the dev server.
+      Search is unavailable. Browse <a href="/posts/">writing</a> or <a href="/notes/">notes</a>.
     </p>
   </div>
 </BaseLayout>
@@ -19,11 +19,6 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   (async () => {
     const unavailable = document.getElementById("search-unavailable");
     try {
-      const res = await fetch("/pagefind/pagefind-ui.js", { method: "HEAD" });
-      if (!res.ok) {
-        unavailable.hidden = false;
-        return;
-      }
       const link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = "/pagefind/pagefind-ui.css";

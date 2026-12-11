@@ -69,13 +69,13 @@ const hasToc = tocHeadings.length >= 2;
         {categories.length > 0 && (
           <div class="hero-tags">
             {categories.map((c) => (
-              <a class="tag" href={`/posts/?category=${c}`}>{c}</a>
+              <a class="tag" href={`/posts/?category=${encodeURIComponent(c)}`}>{c}</a>
             ))}
           </div>
         )}
       </div>
 
-      <h1 class="article-title">{title}</h1>
+      <h1 class="article-title" data-pagefind-body data-pagefind-meta="title">{title}</h1>
 
       <div class="article-meta-bar">
         <div class="meta-facts">
@@ -120,7 +120,7 @@ const hasToc = tocHeadings.length >= 2;
         </details>
       )}
 
-      <div class="prose-body">
+      <div class="prose-body" data-pagefind-body>
         <slot />
       </div>
 
@@ -585,7 +585,7 @@ const hasToc = tocHeadings.length >= 2;
   /* Desktop Sticky Scroll-Spy Rail */
   .toc-rail {
     position: sticky;
-    top: 5.5rem;
+    top: calc(var(--header-height, 4rem) + 1rem);
   }
 
   .toc-sticky {
@@ -723,9 +723,8 @@ const hasToc = tocHeadings.length >= 2;
     transform: translateY(-1px);
   }
 
-  .prose-column :global(h2),
-  .prose-column :global(h3) {
-    scroll-margin-top: 5.5rem;
+  .prose-body :global([id]) {
+    scroll-margin-top: calc(var(--header-height, 4rem) + 1rem);
   }
 
   /* Attribution & Author Card */

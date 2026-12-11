@@ -1,0 +1,157 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import PublicationList from "../../components/PublicationList.astro";
+import { getCollection } from "astro:content";
+
+const posts = await getCollection("posts");
+const talks = await getCollection("talks");
+const videos = await getCollection("videos");
+const reasoning = posts.find((entry) => entry.id === "test_time_compute");
+const limitedLabels = posts.find((entry) => entry.id === "how-to-handle-lack-of-labels-a-brief-introduction");
+const evaluation = videos.find((entry) => entry.data.title === "(Türkçe) LLM Evaluation");
+const agents = talks.find((entry) => entry.data.title === "Building Personalized Agents");
+---
+
+<BaseLayout
+  title="Research"
+  description="Research on Turkish clinical NLP and large-scale text datasets, with interests in LLM evaluation, post-training, and agent-assisted research."
+>
+  <div class="research-wrap">
+    <header class="research-header">
+      <h1>Research</h1>
+      <p>
+        My published research covers information extraction from Turkish pathology
+        reports and topic detection in social media. My current work focuses on LLM
+        post-training and evaluation.
+      </p>
+    </header>
+
+    <section class="research-section" aria-labelledby="papers-heading">
+      <h2 id="papers-heading">Peer-reviewed publications</h2>
+      <PublicationList expanded />
+    </section>
+
+    <section class="research-section" aria-labelledby="interests-heading">
+      <h2 id="interests-heading">Research interests</h2>
+      <div class="interest-grid">
+        <article class="interest">
+          <h3>LLM post-training and evaluation</h3>
+          <p>
+            How the choice of supervised fine-tuning data and evaluation tasks
+            affects what we learn about a model’s behavior in production.
+          </p>
+          {evaluation && <a href={evaluation.data.href}>
+            LLM Evaluation in Turkish <Icon name="arrow-up-right" size={14} />
+          </a>}
+          {reasoning && <a href={`/posts/${reasoning.id}/`}>
+            {reasoning.data.title} <Icon name="arrow-right" size={14} />
+          </a>}
+        </article>
+        <article class="interest">
+          <h3>Low-resource and clinical NLP</h3>
+          <p>
+            How to evaluate information extraction from domain-specific text when
+            expert-labeled examples and resources in the target language are limited.
+          </p>
+          {limitedLabels && <a href={`/posts/${limitedLabels.id}/`}>
+            {limitedLabels.data.title} <Icon name="arrow-right" size={14} />
+          </a>}
+        </article>
+        <article class="interest">
+          <h3>Agent-assisted research</h3>
+          <p>
+            How agents can support experimentation and engineering while keeping
+            results easy to review and reproduce.
+          </p>
+          {agents && <a href={agents.data.href}>
+            {agents.data.title} <Icon name="arrow-up-right" size={14} />
+          </a>}
+        </article>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .research-wrap {
+    width: min(100% - clamp(2.5rem, 10vw, 8rem), 68rem);
+    margin-inline: auto;
+    padding-bottom: clamp(4rem, 9vw, 8rem);
+  }
+
+  .research-header {
+    padding-block: clamp(4rem, 10vw, 8.5rem) clamp(2.5rem, 6vw, 4.75rem);
+  }
+
+  .research-header h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(3.7rem, 10vw, 8rem);
+    line-height: 0.95;
+    letter-spacing: -0.075em;
+  }
+
+  .research-header p {
+    max-width: 53ch;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: clamp(1.07rem, 2vw, 1.37rem);
+  }
+
+  .research-section + .research-section {
+    margin-top: clamp(3.4rem, 8vw, 6rem);
+  }
+
+  .research-section h2 {
+    margin: 0 0 1.2rem;
+    font-size: clamp(1.8rem, 4vw, 2.55rem);
+    letter-spacing: -0.045em;
+  }
+
+  .interest-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.2rem, 3vw, 2rem);
+  }
+
+  .interest {
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .interest h3 {
+    margin: 0;
+    font-size: clamp(1.17rem, 2.5vw, 1.42rem);
+  }
+
+  .interest p {
+    margin: 0.55rem 0 0.7rem;
+    color: var(--text-secondary);
+  }
+
+  .interest a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    width: fit-content;
+    padding-block: 0.27rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .interest a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .interest a :global(svg) {
+    align-self: center;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 720px) {
+    .interest-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

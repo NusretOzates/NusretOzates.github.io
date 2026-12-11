@@ -1,23 +1,29 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CinemaHero from "../components/CinemaHero.astro";
+import EditorialCover from "../components/EditorialCover.astro";
 import VisualPerceptionPortrait from "../components/VisualPerceptionPortrait.astro";
+import PublicationList from "../components/PublicationList.astro";
+import ArchiveImage from "../components/ArchiveImage.astro";
 import Icon, { type IconName } from "../components/Icon.astro";
 import { getCollection } from "astro:content";
 import { extractPostMeta } from "../utils/postMeta";
 
-const posts = (await getCollection("posts")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = await getCollection("posts");
 const talks = (await getCollection("talks")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const videos = (await getCollection("videos")).sort((a, b) => a.id.localeCompare(b.id));
 const publications = await getCollection("publications");
 
-const featuredPosts = posts.slice(0, 4).map((post) => ({
-  post,
-  meta: extractPostMeta(post.body, post.data.description),
-}));
-const leadPost = featuredPosts[0];
-const secondaryPosts = featuredPosts.slice(1);
+const selections = ["test_time_compute", "gnn_basics", "faster-ai-services-with-request-batching", "career_advice_ai_summary"];
+const featuredPosts = selections.map((id) => {
+  const post = posts.find((entry) => entry.id === id);
+  if (!post) throw new Error(`Missing selected essay: ${id}`);
+  return { post, meta: extractPostMeta(post.body, post.data.description) };
+});
+const [leadPost, ...secondaryPosts] = featuredPosts;
 const recentTalks = talks.slice(0, 3);
+const editorial = import.meta.env.PUBLIC_EDITION === "editorial";
+const counts = { postCount: posts.length, talkCount: talks.length, pubCount: publications.length };
 
 const socials: { label: string; href: string; icon: IconName }[] = [
   { label: "GitHub", href: "https://github.com/NusretOzates", icon: "github" },
@@ -27,49 +33,12 @@ const socials: { label: string; href: string; icon: IconName }[] = [
   { label: "Email", href: "mailto:m.nusret.ozates@gmail.com", icon: "mail" },
 ];
 
-const chapters: { tag: string; title: string; detail: string; icon: IconName }[] = [
-  {
-    tag: "Now",
-    title: "AI Foundation · Trendyol Core NLP & LLM",
-    detail:
-      "Curating SFT datasets, running post-training, and designing evaluations that hold up in production.",
-    icon: "layers",
-  },
-  {
-    tag: "Exploring",
-    title: "Agentic Dev & Research",
-    detail:
-      "Working on agentic development workflows and agent-assisted research — pairing autonomous tools with tight engineering constraints and real evaluation.",
-    icon: "sparkles",
-  },
-  {
-    tag: "Roots",
-    title: "Koç M.Sc. · Papers & Stage",
-    detail:
-      "KUIS AI lab alumnus (AJCP 2025 clinical pathology LLMs, IEEE ICDMW), GCP Professional ML Engineer, sharing 27 technical essays, 24 talks, and YouTube walkthroughs.",
-    icon: "scan",
-  },
-];
-
-function makeBibtex(pub: (typeof publications)[number]) {
-  const cleanAuthors = pub.data.authors.replace(/\*\*/g, "");
-  const yearMatch = pub.data.venue.match(/\b(20\d{2})\b/);
-  const year = yearMatch ? yearMatch[1] : "2025";
-  const slug = pub.data.title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .split("_")
-    .slice(0, 3)
-    .join("_");
-  const doi = pub.data.links[0]?.href ?? "";
-  return `@article{ozates${year}_${slug},\n  title={${pub.data.title}},\n  author={${cleanAuthors}},\n  journal={${pub.data.venue}},\n  year={${year}},\n  url={${doi}}\n}`;
-}
 ---
 
 <BaseLayout
   title="Nusret Özateş"
   description="Machine Learning Engineer in Istanbul — LLM post-training, evaluation, agentic development & research, clinical pathology NLP, and production MLOps."
-  overlayHeader={true}
+  overlayHeader={!editorial}
 >
   <Fragment slot="head">
     <link
@@ -81,107 +50,41 @@ function makeBibtex(pub: (typeof publications)[number]) {
       fetchpriority="high"
     />
   </Fragment>
-  <CinemaHero postCount={posts.length} talkCount={talks.length} pubCount={publications.length} />
+  {editorial
+    ? <EditorialCover {...counts} essays={featuredPosts} />
+    : <CinemaHero {...counts} />}
 
-  <!-- Interactive Visual Perception Studio & Bio -->
-  <section id="studio" class="studio-section reveal-on-scroll">
-    <div class="container studio-grid">
-      <div class="studio-visual">
-        <VisualPerceptionPortrait />
-      </div>
-
-      <div class="studio-copy">
-        <p class="story-eyebrow">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span>Istanbul · ML &amp; LLM Engineering</span>
-        </p>
-        <h2 class="display-h2">Shaping LLMs from SFT data to production evaluation.</h2>
-        <p class="studio-lede">
-          I'm Muhammet Nusret Özateş, a Machine Learning Engineer working across the full LLM post-training loop — preparing SFT datasets, running training, and building evaluations that reflect real-world behavior. Currently, I focus on <strong>AI Foundation</strong> within Trendyol's Core NLP &amp; LLM team.
-        </p>
-        <p class="studio-lede secondary">
-          Lately I've also been deep into <strong>agentic development</strong> and <strong>agent-assisted research</strong> — exploring how agents accelerate experimentation and engineering without losing rigor. Before Trendyol, I completed my M.Sc. at Koç University's KUIS AI lab researching Turkish clinical pathology LLMs after years building cloud MLOps systems.
-        </p>
-
-        <div class="chapter-list">
-          {chapters.map((c) => (
-            <div class="chapter-row">
-              <span class="chapter-icon" aria-hidden="true">
-                <Icon name={c.icon} size={17} />
-              </span>
-              <div class="chapter-body">
-                <div class="chapter-head">
-                  <span class="chapter-tag">{c.tag}</span>
-                  <h3>{c.title}</h3>
-                </div>
-                <p>{c.detail}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div class="studio-socials">
-          {socials.map((s) => (
-            <a
-              href={s.href}
-              target={s.href.startsWith("http") ? "_blank" : undefined}
-              rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}
-            >
-              <Icon name={s.icon} size={14} />
-              <span>{s.label}</span>
-            </a>
-          ))}
-        </div>
+  <section id="studio" class="studio container" aria-labelledby="about-title">
+    <div class="studio-visual">
+      <VisualPerceptionPortrait />
+      <div class="studio-socials">
+        {socials.map(({href, icon, label}) => (
+          <a href={href} aria-label={label} title={label}><Icon name={icon} size={19} /></a>
+        ))}
       </div>
     </div>
-  </section>
-
-  <!-- Peer-Reviewed Publications -->
-  <section class="content-section reveal-on-scroll" aria-labelledby="publications-heading">
-    <div class="container">
-      <div class="section-head">
-        <h2 id="publications-heading" class="display-h2">Peer-reviewed publications</h2>
-        <p class="section-sub">Published research in clinical pathology NLP and large-scale social datasets.</p>
-      </div>
-
-      <div class="pub-grid">
-        {publications.map((pub) => {
-          const bib = makeBibtex(pub);
-          return (
-            <article class="pub-card">
-              <p class="pub-venue">{pub.data.venue}</p>
-              <h3>{pub.data.title}</h3>
-              <p
-                class="pub-authors"
-                set:html={pub.data.authors.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")}
-              />
-              <div class="pub-actions">
-                {pub.data.links.map((link) => (
-                  <a class="pill-btn primary" href={link.href} target="_blank" rel="noopener noreferrer">
-                    <span>Read Paper ({link.label})</span>
-                    <Icon name="arrow-up-right" size={13} />
-                  </a>
-                ))}
-                <button type="button" class="pill-btn" data-copy-bib={bib}>
-                  <Icon name="copy" size={13} />
-                  <span>Copy BibTeX</span>
-                </button>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+    <div class="studio-copy">
+      <p class="eyebrow">About me</p>
+      <h2 id="about-title">From training data to real-world evaluation</h2>
+      <p class="intro">
+        I’m Muhammet Nusret Özateş, a machine learning engineer in Istanbul.
+        I work on what language models learn from their training data and how we can tell when they’re ready for production.
+      </p>
+      <dl>
+        <div><dt>Currently</dt><dd>At <strong>Trendyol</strong>, I curate fine-tuning datasets, run post-training and design evaluations for the Core NLP &amp; LLM team.</dd></div>
+        <div><dt>Exploring</dt><dd>How AI agents can help engineers run experiments and review their results.</dd></div>
+        <div><dt>Background</dt><dd>I studied Turkish pathology reports at <a href="/research/">Koç University’s KUIS AI Lab</a> for my M.Sc. Before that, I built cloud ML systems.</dd></div>
+      </dl>
+      <a class="text-link" href="#contact">Get in touch <Icon name="arrow-down" /></a>
     </div>
   </section>
 
   <!-- Selected Writing -->
-  <section class="content-section reveal-on-scroll" aria-labelledby="writing-heading">
+  {!editorial && (
+  <section class="content-section" aria-labelledby="writing-heading">
     <div class="container">
       <div class="section-head-row">
-        <div>
-          <h2 id="writing-heading" class="display-h2">Selected writing</h2>
-          <p class="section-sub">A curated shelf of recent notes on model internals, LLM reasoning, and production ML.</p>
-        </div>
+        <h2 id="writing-heading">Selected writing</h2>
         <a class="all-link" href="/posts/">
           <span>Explore all {posts.length} articles</span>
           <Icon name="arrow-right" size={14} />
@@ -190,11 +93,22 @@ function makeBibtex(pub: (typeof publications)[number]) {
 
       {leadPost && (
         <a class="lead-spotlight" href={`/posts/${leadPost.post.id}/`}>
-          {leadPost.post.data.image && (
-            <div class="lead-thumb">
-              <img src={`/posts/${leadPost.post.id}/${leadPost.post.data.image}`} alt="" loading="lazy" />
-            </div>
-          )}
+          <div class="lead-thumb" aria-hidden="true">
+            <svg viewBox="0 0 560 320" fill="none" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="wave" x1="0%" x2="100%">
+                  <stop stop-color="#346a86" /><stop offset=".44" stop-color="#85edea" />
+                  <stop offset=".82" stop-color="#ecbb82" /><stop offset="1" stop-color="#ad6848" />
+                </linearGradient>
+              </defs>
+              {Array.from({length: 43}, (_, i) => {
+                const t = i / 42;
+                const y = 88 + t * 144;
+                return <path stroke="url(#wave)" opacity={0.45 + t * 0.5} stroke-width="1.3"
+                  d={`M-10 ${y} C135 ${20 + t * 370} 135 ${390 - t * 580} 275 ${200 - 100*t} S400 ${-135 + 620*t} 575 ${235 - t * 125}`} />;
+              })}
+            </svg>
+          </div>
           <div class="lead-inner">
             <div class="post-meta">
               <span>
@@ -242,14 +156,25 @@ function makeBibtex(pub: (typeof publications)[number]) {
       </div>
     </div>
   </section>
+  )}
+
+  <section class="content-section" aria-labelledby="publications-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <h2 id="publications-heading">Peer-reviewed publications</h2>
+        <a class="all-link" href="/research/">Explore research <Icon name="arrow-right" /></a>
+      </div>
+      <PublicationList />
+    </div>
+  </section>
 
   <!-- Conference Talks & Workshops -->
-  <section class="content-section reveal-on-scroll" aria-labelledby="talks-heading">
+  <section class="content-section" aria-labelledby="talks-heading">
     <div class="container">
       <div class="section-head-row">
         <div>
-          <h2 id="talks-heading" class="display-h2">Talks and workshops</h2>
-          <p class="section-sub">Sharing practical ML engineering across summits, universities, and open-source meetups.</p>
+          <h2 id="talks-heading">Talks and workshops</h2>
+          <p class="section-sub">Conferences, workshops and open-source meetups.</p>
         </div>
         <a class="all-link" href="/talks/">
           <span>All {talks.length} talks</span>
@@ -261,7 +186,7 @@ function makeBibtex(pub: (typeof publications)[number]) {
         {recentTalks.map((talk) => (
           <article class="talk-card">
             <a class="talk-media" href={talk.data.href} target="_blank" rel="noopener noreferrer">
-              <img src={`/${talk.data.image}`} alt={talk.data.title} loading="lazy" />
+              <ArchiveImage src={`/${talk.data.image}`} alt={talk.data.title} sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 24rem" />
             </a>
             <div class="talk-body">
               <p class="talk-meta">
@@ -284,12 +209,12 @@ function makeBibtex(pub: (typeof publications)[number]) {
   </section>
 
   <!-- Video Series -->
-  <section class="content-section reveal-on-scroll" aria-labelledby="videos-heading">
+  <section class="content-section" aria-labelledby="videos-heading">
     <div class="container">
       <div class="section-head-row">
         <div>
-          <h2 id="videos-heading" class="display-h2">Video series</h2>
-          <p class="section-sub">Conversations on AI engineering and Turkish-language LLM evaluation walkthroughs.</p>
+          <h2 id="videos-heading">Video series</h2>
+          <p class="section-sub">Paper reviews, conversations and tutorials in Turkish.</p>
         </div>
         <a class="all-link" href="/videos/">
           <span>Watch all series</span>
@@ -306,7 +231,7 @@ function makeBibtex(pub: (typeof publications)[number]) {
           return (
             <a class="video-card" href={`/videos/#${anchor}`}>
               <div class="video-thumb">
-                <img src={video.data.thumbnail} alt={video.data.title} loading="lazy" />
+                <img src={video.data.thumbnail} alt="" width="480" height="360" loading="lazy" />
                 <span class="video-kind">{isSingle ? "Video" : "Playlist"}</span>
                 <span class="play-badge" aria-hidden="true">
                   <Icon name="play" size={16} />
@@ -322,31 +247,16 @@ function makeBibtex(pub: (typeof publications)[number]) {
       </div>
     </div>
   </section>
+  <section id="contact" class="container" aria-labelledby="contact-title">
+    <p class="eyebrow">Contact</p>
+    <h2 id="contact-title">Let’s work together</h2>
+    <p>Have a question about LLM evaluation, a research idea or a speaking invitation?</p>
+    <div class="contact-links">
+      <a href="mailto:m.nusret.ozates@gmail.com"><Icon name="mail" /> Get in touch</a>
+      <a class="text-link" href="https://www.linkedin.com/in/nusret-ozates/">LinkedIn <Icon name="arrow-up-right" /></a>
+    </div>
+  </section>
 </BaseLayout>
-
-<script>
-  document.querySelectorAll<HTMLButtonElement>("[data-copy-bib]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const bib = btn.dataset.copyBib;
-      if (!bib) return;
-      try {
-        await navigator.clipboard.writeText(bib);
-        const label = btn.querySelector("span");
-        const orig = label?.textContent ?? btn.textContent;
-        if (label) label.textContent = "Copied BibTeX";
-        else btn.textContent = "Copied BibTeX";
-        btn.classList.add("copied");
-        setTimeout(() => {
-          if (label && orig) label.textContent = orig;
-          else if (orig) btn.textContent = orig;
-          btn.classList.remove("copied");
-        }, 1800);
-      } catch {
-        // Clipboard unavailable
-      }
-    });
-  });
-</script>
 
 <style>
   .container {
@@ -355,7 +265,7 @@ function makeBibtex(pub: (typeof publications)[number]) {
     padding-inline: 1.5rem;
   }
 
-  .display-h2 {
+  h2 {
     font-family: var(--font-display);
     font-weight: 700;
     font-size: clamp(1.85rem, 3.4vw, 2.55rem);
@@ -371,10 +281,6 @@ function makeBibtex(pub: (typeof publications)[number]) {
     max-width: 56ch;
   }
 
-  .section-head {
-    margin-bottom: 2rem;
-  }
-
   .section-head-row {
     display: flex;
     justify-content: space-between;
@@ -384,306 +290,45 @@ function makeBibtex(pub: (typeof publications)[number]) {
     margin-bottom: 2rem;
   }
 
-  .all-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.42rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    padding: 0.46rem 0.88rem;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    white-space: nowrap;
-    transition:
-      border-color 0.16s ease,
-      color 0.16s ease,
-      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .all-link:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    transform: translateY(-1px);
-  }
-
-  .all-link:hover :global(.ui-icon) {
-    transform: translateX(2.5px);
-  }
-
-  .all-link:active {
-    transform: scale(0.96);
-  }
-
-  /* Studio / Story Section */
-  .studio-section {
-    padding: clamp(4rem, 8vw, 6.25rem) 0 3.75rem;
-    scroll-margin-top: 4.5rem;
-  }
-
-  .studio-grid {
-    display: grid;
-    grid-template-columns: minmax(280px, 430px) 1fr;
-    gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: start;
-  }
-
-  .story-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin: 0 0 0.9rem;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-
-  .live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: var(--accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
-    animation: gentlePulse 2.8s ease-in-out infinite;
-  }
-
-  @keyframes gentlePulse {
-    0%, 100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.55;
-      transform: scale(0.88);
-    }
-  }
-
-  .studio-lede {
-    font-size: 1.04rem;
-    line-height: 1.72;
-    color: var(--text-secondary);
-    margin: 0 0 1rem;
-  }
-
-  .studio-lede strong {
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  .studio-lede.secondary {
-    font-size: 0.96rem;
-    color: var(--text-muted);
-    margin-bottom: 1.7rem;
-  }
-
-  .chapter-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-bottom: 1.85rem;
-  }
-
-  .chapter-row {
-    display: grid;
-    grid-template-columns: 38px 1fr;
-    gap: 0.95rem;
-    align-items: start;
-    padding: 0.95rem 1.05rem;
-    border-radius: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    transition:
-      border-color 0.2s ease,
-      background 0.2s ease,
-      transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .chapter-row:hover {
-    border-color: var(--border-strong);
-    background: var(--surface-hover);
-    transform: translateX(3px);
-  }
-
-  .chapter-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    display: grid;
-    place-items: center;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    color: var(--accent);
-  }
-
-  .chapter-row:hover .chapter-icon :global(.ui-icon) {
-    transform: scale(1.1);
-  }
-
-  .chapter-head {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    flex-wrap: wrap;
-    margin-bottom: 0.25rem;
-  }
-
-  .chapter-tag {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--gold);
-  }
-
-  .chapter-row h3 {
-    margin: 0;
-    font-size: 0.96rem;
-    color: var(--text);
-  }
-
-  .chapter-row p {
-    margin: 0;
-    font-size: 0.85rem;
-    line-height: 1.55;
-    color: var(--text-muted);
-  }
-
-  .studio-socials {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-  }
-
-  .studio-socials a {
+  .text-link, .all-link, .contact-links a {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    padding: 0.48rem 0.88rem;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    transition:
-      border-color 0.16s ease,
-      color 0.16s ease,
-      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-size: 0.95rem;
+    font-weight: 550;
   }
-
-  .studio-socials a:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    transform: translateY(-2px);
-  }
-
-  .studio-socials a:active {
-    transform: scale(0.96);
-  }
-
-  /* Generic Section Spacing */
-  .content-section {
-    padding: clamp(3rem, 6vw, 4.75rem) 0;
-    border-top: 1px solid var(--border);
-  }
-
-  /* Publications */
-  .pub-grid {
+  .all-link, .text-link { color: var(--accent); }
+  .all-link:hover, .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .studio, #contact { scroll-margin-top: var(--header-height); }
+  .studio {
+    padding-block: clamp(3rem, 7vw, 6rem);
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-
-  .pub-card {
-    display: flex;
-    flex-direction: column;
-    padding: 1.65rem;
-    border-radius: 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    transition: border-color 0.18s ease;
-  }
-
-  .pub-card:hover {
-    border-color: var(--border-strong);
-  }
-
-  .pub-venue {
-    margin: 0 0 0.65rem;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--gold);
-    letter-spacing: 0.02em;
-  }
-
-  .pub-card h3 {
-    margin: 0 0 0.75rem;
-    font-size: 1.14rem;
-    line-height: 1.38;
-  }
-
-  .pub-authors {
-    margin: 0 0 1.35rem;
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    flex: 1;
-  }
-
-  .pub-authors :global(strong) {
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  .pub-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-  }
-
-  .pill-btn {
-    appearance: none;
-    display: inline-flex;
+    grid-template-columns: minmax(290px, 390px) 1fr;
+    gap: clamp(2rem, 7vw, 7rem);
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.44rem 0.84rem;
-    border-radius: 8px;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 500;
-    border: 1px solid var(--border-strong);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition:
-      border-color 0.16s ease,
-      color 0.16s ease,
-      background 0.16s ease,
-      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-
-  .pill-btn:hover {
-    border-color: var(--accent);
+  .studio-visual { width: 100%; max-width: 390px; margin: auto; }
+  .studio-socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.6rem; }
+  .studio-socials a { display: grid; place-items: center; width: 40px; height: 40px; color: var(--text-secondary); }
+  .studio-socials a:hover { color: var(--accent); }
+  .eyebrow {
+    font: 500 0.8rem var(--font-mono);
     color: var(--accent);
-    transform: translateY(-1px);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0 0 1rem;
   }
-
-  .pill-btn:active {
-    transform: scale(0.96);
-  }
-
-  .pill-btn.primary {
-    background: var(--accent-soft);
-    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
-    color: var(--accent);
-  }
-
-  .pill-btn.copied {
-    border-color: #10b981;
-    color: #10b981;
-  }
+  .intro { color: var(--text-secondary); font-size: 1.08rem; max-width: 58ch; }
+  dl { margin-block: 1.5rem; }
+  dl div { display: grid; grid-template-columns: 7.2rem 1fr; padding-block: 0.9rem; border-top: 1px solid var(--border); }
+  dt { color: var(--gold); font: 500 0.8rem/1.8 var(--font-mono); }
+  dd { margin: 0; font-size: 0.96rem; line-height: 1.6; color: var(--text-secondary); }
+  .content-section { padding: clamp(3rem, 6vw, 4.75rem) 0; border-top: 1px solid var(--border); }
+  #contact { text-align: center; border-top: 1px solid var(--border); padding-top: 5rem; }
+  #contact p:not(.eyebrow) { color: var(--text-secondary); max-width: 52ch; margin: 1rem auto 1.75rem; }
+  .contact-links { display: flex; flex-wrap: wrap; gap: 1.3rem; justify-content: center; }
+  .contact-links a:first-child { border-radius: 9px; background: var(--text); color: var(--bg); padding: 0.65rem 1.2rem; }
+  .contact-links a:first-child:hover { background: var(--accent); }
 
   /* Curated Writing Shelf */
   .lead-spotlight {
@@ -713,24 +358,17 @@ function makeBibtex(pub: (typeof publications)[number]) {
   }
 
   .lead-thumb {
-    min-height: 220px;
-    overflow: hidden;
+    position: relative;
+    min-height: 225px;
     background: var(--bg-elevated);
-    border-right: 1px solid var(--border);
   }
-
-  .lead-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  :global([data-theme="dark"]) .lead-thumb path {
+    stroke: var(--accent);
   }
-
-  .lead-spotlight:hover .lead-thumb img {
-    transform: scale(1.03);
+  :global([data-theme="light"]) .lead-thumb {
+    background: radial-gradient(ellipse at 38% 42%, #12415b 0%, #0c2438 50%, #08121d 100%);
   }
-
+  .lead-thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .lead-inner {
     padding: 1.65rem 1.8rem;
     display: flex;
@@ -807,7 +445,7 @@ function makeBibtex(pub: (typeof publications)[number]) {
     align-items: center;
     gap: 0.75rem;
     font-family: var(--font-mono);
-    font-size: 0.73rem;
+    font-size: 0.78rem;
     color: var(--text-muted);
   }
 
@@ -822,7 +460,7 @@ function makeBibtex(pub: (typeof publications)[number]) {
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     color: var(--text-muted);
-    font-size: 0.68rem;
+    font-size: 0.76rem;
   }
 
   .post-card h3 {
@@ -832,9 +470,9 @@ function makeBibtex(pub: (typeof publications)[number]) {
     color: var(--text);
   }
 
-  .post-card.is-lead h3 {
-    font-size: 1.35rem;
-  }
+
+
+  .lead-inner .post-desc { display: block; }
 
   .post-desc {
     margin: 0;
@@ -878,7 +516,7 @@ function makeBibtex(pub: (typeof publications)[number]) {
     background: var(--bg-elevated);
   }
 
-  .talk-media img {
+  .talk-media :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -886,7 +524,7 @@ function makeBibtex(pub: (typeof publications)[number]) {
     transition: transform 0.35s ease;
   }
 
-  .talk-card:hover .talk-media img {
+  .talk-card:hover .talk-media :global(img) {
     transform: scale(1.03);
   }
 
@@ -903,7 +541,7 @@ function makeBibtex(pub: (typeof publications)[number]) {
     justify-content: space-between;
     gap: 0.5rem;
     font-family: var(--font-mono);
-    font-size: 0.71rem;
+    font-size: 0.78rem;
     color: var(--text-muted);
   }
 
@@ -976,7 +614,7 @@ function makeBibtex(pub: (typeof publications)[number]) {
     left: 0.85rem;
     top: 0.85rem;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     padding: 0.24rem 0.6rem;
@@ -1019,15 +657,9 @@ function makeBibtex(pub: (typeof publications)[number]) {
   }
 
   @media (max-width: 980px) {
-    .studio-grid {
-      grid-template-columns: 1fr;
-    }
-    .studio-visual {
-      display: flex;
-      justify-content: center;
-    }
+    .studio { grid-template-columns: minmax(0, 1fr); max-width: 44rem; }
     .lead-spotlight {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .lead-thumb {
       aspect-ratio: 16 / 9;
@@ -1041,11 +673,17 @@ function makeBibtex(pub: (typeof publications)[number]) {
   }
 
   @media (max-width: 640px) {
-    .pub-grid,
+    .section-head-row { align-items: flex-start; gap: 0.6rem; margin-bottom: 1.5rem; }
+    dl div { grid-template-columns: 1fr; gap: 0.3rem; }
+    .post-meta { flex-wrap: wrap; gap: 0.6rem; }
+    .lead-inner { padding: 1.2rem; min-width: 0; }
+    .lead-thumb { min-height: 0; }
+    .talk-meta { flex-wrap: wrap; }
+    .container { padding-inline: 1.15rem; }
     .writing-trio,
     .talks-grid,
     .videos-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

@@ -2,6 +2,7 @@
 title: "My summary of the “Career Advice in AI” Lecture"
 date: 2025-12-19
 categories: [academy, llm, ml]
+description: "What Andrew Ng and Laurence Moroney recommend for building an AI career, from developing technical depth to solving business problems and working well with others."
 image: "img_0.jpg"
 mediumUrl: "https://medium.com/@m.nusret.ozates/my-summary-of-the-career-advice-in-ai-lecture-445405fd2cf4"
 ---

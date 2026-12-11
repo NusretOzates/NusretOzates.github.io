@@ -2,6 +2,7 @@
 title: "Test-Time Compute, Reasoning and Human Brain"
 date: 2025-02-07
 categories: [llm, ml]
+description: "An essay on why spending more compute at inference can improve reasoning, drawing parallels between language models and brain-inspired vision systems."
 image: "img_0.png"
 mediumUrl: "https://medium.com/@m.nusret.ozates/test-time-compute-reasoning-and-human-brain-6c315ac3412f"
 ---

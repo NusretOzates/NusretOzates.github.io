@@ -2,6 +2,7 @@
 title: "Good Design Practices with Python — Design by Contract"
 date: 2022-04-05
 categories: [ml, software]
+description: "Use preconditions, postconditions, and invariants to make the assumptions and guarantees of Python code explicit."
 image: "img_0.jpg"
 mediumUrl: "https://medium.com/@m.nusret.ozates/good-design-practices-with-python-design-by-contract-a2a2d07b37d0"
 ---

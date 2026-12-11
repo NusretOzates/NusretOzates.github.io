@@ -9,7 +9,8 @@ const notes = (await getCollection("notes")).sort((a, b) => b.data.date.valueOf(
   <div class="listing">
     <header class="listing-head">
       <h1>Quick Notes</h1>
-      <p>Short practical engineering references, snippets, and commands.</p>
+      <p>Practical engineering references, snippets and commands.</p>
+      <button type="button" data-open-search>Search writing and notes <span aria-hidden="true">↗</span></button>
     </header>
     <ul class="notes-list">
       {notes.map((note) => (
@@ -43,9 +44,20 @@ const notes = (await getCollection("notes")).sort((a, b) => b.data.date.valueOf(
 
   .listing-head p {
     color: var(--text-muted);
-    margin: 0 0 2rem;
+    margin: 0 0 1rem;
   }
 
+  .listing-head button {
+    border: 0;
+    padding: 0;
+    margin: 0 0 1.5rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--accent);
+    background: none;
+    cursor: pointer;
+  }
+  .listing-head button:hover { text-decoration: underline; }
   .notes-list {
     list-style: none;
     margin: 0;
@@ -59,7 +71,8 @@ const notes = (await getCollection("notes")).sort((a, b) => b.data.date.valueOf(
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
     padding: 1.15rem 1.35rem;
     border-radius: 14px;
     background: var(--surface);

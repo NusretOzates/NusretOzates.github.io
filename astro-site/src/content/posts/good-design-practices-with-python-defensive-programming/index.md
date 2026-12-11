@@ -2,6 +2,7 @@
 title: "Good Design Practices with Python — Defensive Programming"
 date: 2022-04-05
 categories: [ml, software]
+description: "Write Python code that handles unexpected inputs and errors at clear boundaries, with examples of defensive programming techniques."
 image: "img_0.jpg"
 mediumUrl: "https://medium.com/@m.nusret.ozates/good-design-practices-with-python-defensive-programming-bc859fe084ea"
 ---

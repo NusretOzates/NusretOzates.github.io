@@ -1,25 +1,26 @@
 :root {
-  --font-display: "Bricolage Grotesque", "Geist Variable", "Geist", system-ui, sans-serif;
-  --font-heading: "Bricolage Grotesque", "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-heading: var(--font-display);
   --font-body: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Refined Dark Obsidian & Muted Aegean Slate-Teal Palette (calm, editorial, zero neon) */
-  --bg: #090d12;
-  --bg-elevated: #0e141c;
-  --surface: #121922;
-  --surface-hover: #17202c;
-  --text: #f2efe9;
-  --text-secondary: #c5ced9;
-  --text-muted: #8492a4;
-  --accent: #38b2c4;
-  --accent-hover: #5cc7d6;
-  --accent-soft: rgba(56, 178, 196, 0.11);
-  --gold: #d6a15a;
-  --gold-soft: rgba(214, 161, 90, 0.12);
-  --border: rgba(235, 240, 247, 0.085);
-  --border-strong: rgba(235, 240, 247, 0.155);
+  /* Warm charcoal with a single accent drawn from the lights on the Bosphorus. */
+  --bg: #181817;
+  --bg-elevated: #1d1d1b;
+  --surface: #222220;
+  --surface-hover: #292926;
+  --text: #f3efe6;
+  --text-secondary: #d4d0c8;
+  --text-muted: #b4b0a8;
+  --accent: #edaa80;
+  --accent-hover: #ffd0a8;
+  --accent-soft: rgb(237 170 128 / 10%);
+  --gold: #d6c8b4;
+  --gold-soft: rgb(214 200 180 / 10%);
+  --border: rgb(243 239 230 / 11%);
+  --border-strong: rgb(243 239 230 / 21%);
 
+  --header-height: 4rem;
   --text-code: 0.84rem;
   --text-root: 100%;
   --text-body: 1.02rem;
@@ -111,6 +112,10 @@ pre {
   border-radius: 4px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
 /* Native <dialog> top-layer entry/exit animations (Modern Web Guidance) */
 dialog.cmd-dialog {
   padding: 0;
@@ -182,28 +187,6 @@ dialog.cmd-dialog[open]:where(:not([data-closing]))::backdrop {
   dialog.cmd-dialog,
   dialog.cmd-dialog::backdrop {
     transition-duration: 0.08s;
-  }
-}
-
-/* Scroll-driven reveal utility (Progressive enhancement via Modern Web Guidance) */
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes section-reveal {
-      from {
-        opacity: 0;
-        transform: translateY(24px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .reveal-on-scroll {
-      animation: section-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 4% cover 22%;
-    }
   }
 }
 
@@ -472,10 +455,4 @@ dialog.cmd-dialog[open]:where(:not([data-closing]))::backdrop {
 
 .prose-body .callout-note {
   border-left-color: var(--accent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
 }

@@ -4,7 +4,7 @@ export interface PostMeta {
   excerpt: string;
 }
 
-export function extractPostMeta(body: string | undefined, fallbackDescription?: string): PostMeta {
+export function extractPostMeta(body: string | undefined, description?: string): PostMeta {
   const raw = body ?? "";
 
   // Strip fenced code blocks before counting/excerpting
@@ -19,8 +19,9 @@ export function extractPostMeta(body: string | undefined, fallbackDescription?: 
   const wordCount = words.length;
   const readingTime = Math.max(1, Math.ceil(wordCount / 220));
 
-  if (fallbackDescription && fallbackDescription.trim().length > 20) {
-    return { wordCount, readingTime, excerpt: fallbackDescription.trim() };
+  const curatedExcerpt = description?.trim();
+  if (curatedExcerpt) {
+    return { wordCount, readingTime, excerpt: curatedExcerpt };
   }
 
   // Extract first meaningful prose paragraph (skip images, short Source captions, headings, blockquotes)
@@ -37,9 +38,9 @@ export function extractPostMeta(body: string | undefined, fallbackDescription?: 
       block.startsWith(">") ||
       block.startsWith("<") ||
       block.startsWith("|") ||
-      /^source\s*:/i.test(block) ||
-      /^photo\s+by/i.test(block) ||
-      /^image\s*:/i.test(block)
+      /^(?:source|image|figure(?:\s+\d+)?|disclaimer)\s*:/i.test(block) ||
+      /^(?:photo|image|illustration)\s+(?:by|from)\b/i.test(block) ||
+      /^\[[^\]]+\]\(\S+\)$/.test(block)
     ) {
       continue;
     }
@@ -48,6 +49,7 @@ export function extractPostMeta(body: string | undefined, fallbackDescription?: 
       .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
       .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
       .replace(/<[^>]+>/g, "")
+      .replace(/https?:\/\/\S+/g, "")
       .replace(/[*_`~]/g, "")
       .replace(/\s+/g, " ")
       .trim();

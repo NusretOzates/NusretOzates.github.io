@@ -2,6 +2,7 @@
 title: "Good Design Practices with Python — Important Acronyms"
 date: 2022-04-05
 categories: [ml]
+description: "Python examples that put DRY, YAGNI, and Keep It Simple into practice and show when to check a precondition or handle an exception."
 image: "img_0.jpg"
 mediumUrl: "https://medium.com/@m.nusret.ozates/good-design-practices-with-python-important-acronyms-c590bbab733d"
 ---

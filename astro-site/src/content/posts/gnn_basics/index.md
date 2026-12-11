@@ -1,12 +1,13 @@
 ---
-title: "Pytorch Geometric Basics: How Message Passing Works"
+title: "PyTorch Geometric Basics: How Message Passing Works"
 date: 2025-10-17
 categories: [ml, gnn]
+description: "Follow message passing through PyTorch Geometric, from propagation and aggregation to node updates, and see how to build a custom graph neural network layer."
 image: "img_0.png"
 mediumUrl: "https://medium.com/@m.nusret.ozates/pytorch-geometric-basics-how-message-passing-works-677dd635ea0f"
 ---
 
-![Image](img_0.png)
+![Graph nodes exchanging messages across four network layers](img_0.png)
 
 A GNN Representation from [https://distill.pub/2021/gnn-intro/](https://distill.pub/2021/gnn-intro/)
 

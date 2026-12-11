@@ -1,7 +1,26 @@
 title: 'BLM-17m: A Large-Scale Dataset for Black Lives Matter Topic Detection on Twitter'
-authors: H. Kemik, **N. Özateş**, M. Asgari-Chenaghlou, Y. Li, E. Cambria
-venue: IEEE International Conference on Data Mining Workshops (ICDMW), Shanghai, China,
-  2023
-links:
-- label: DOI
-  href: https://doi.org/10.1109/ICDMW60847.2023.00100
+type: inproceedings
+key: kemik2023blm17m
+authors:
+  - given: Hasan
+    family: Kemik
+  - given: Nusret
+    family: Özateş
+    highlight: true
+  - given: Meysam
+    family: Asgari-Chenaghlou
+  - given: Yang
+    family: Li
+  - given: Erik
+    family: Cambria
+year: 2023
+booktitle: 2023 IEEE International Conference on Data Mining Workshops (ICDMW)
+publisher: IEEE
+location: Shanghai, China
+pages: '736–743'
+doi: 10.1109/ICDMW60847.2023.00100
+summary: >-
+  We introduced a dataset of about 17 million tweets about Black Lives Matter
+  following the killing of George Floyd. The paper describes the collection and
+  labeling process and reports baselines for keyword extraction and sentiment
+  classification.

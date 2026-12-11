@@ -10,17 +10,26 @@
     "build": "astro build && npx pagefind --site ../docs",
     "pagefind:sync": "mkdir -p public && rm -rf public/pagefind && test -d ../docs/pagefind && cp -r ../docs/pagefind public/pagefind || true",
     "preview": "astro preview",
+    "build:poc": "PUBLIC_GA_ID='' PUBLIC_EDITION=current astro build --outDir ./dist && pagefind --site dist",
+    "poc": "npm run build:poc && astro preview --outDir ./dist --host 127.0.0.1 --port 4387",
+    "build:editorial": "PUBLIC_GA_ID='' PUBLIC_EDITION=editorial astro build --outDir ./dist-editorial && pagefind --site dist-editorial && cp scripts/compare.html dist-editorial/compare.html",
+    "editorial": "npm run build:editorial && astro preview --outDir ./dist-editorial --host 127.0.0.1 --port 4388",
+    "build:hybrid": "PUBLIC_GA_ID='' astro build --outDir ./dist-hybrid && pagefind --site dist-hybrid",
+    "hybrid": "npm run build:hybrid && astro preview --outDir ./dist-hybrid --host 127.0.0.1 --port 4389",
     "astro": "astro"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.5",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "astro": "^7.1.6",
     "astro-expressive-code": "^0.44.1",
     "pagefind": "^1.5.2",
+    "sharp": "^0.35.6",
     "zod": "^4.4.3"
   }
 }

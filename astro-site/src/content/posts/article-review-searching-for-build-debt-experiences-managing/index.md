@@ -2,6 +2,7 @@
 title: "Article Review: Searching for Build Debt Experiences Managing Technical Debt at Google"
 date: 2022-12-25
 categories: [llm, ml, software]
+description: "A review of how Google identifies and manages build debt, including stale dependencies, zombie targets, and dead feature flags."
 image: "img_0.jpg"
 mediumUrl: "https://medium.com/dev-genius/article-review-searching-for-build-debt-experiences-managing-technical-debt-at-google-7851014563ab"
 ---

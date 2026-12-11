@@ -4,6 +4,9 @@
   "scripts": {
     "dev": "npm run dev --prefix astro-site",
     "build": "npm run build --prefix astro-site",
+    "poc": "npm run poc --prefix astro-site",
+    "editorial": "npm run editorial --prefix astro-site",
+    "hybrid": "npm run hybrid --prefix astro-site",
     "preview": "npm run preview --prefix astro-site"
   }
 }

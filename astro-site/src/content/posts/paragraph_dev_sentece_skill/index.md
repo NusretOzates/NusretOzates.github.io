@@ -2,6 +2,7 @@
 title: "Academic Writing Notes: Paragraphs Development and Sentence Skills"
 date: 2025-10-13
 categories: [academy]
+description: "Practical notes on structuring paragraphs, putting emphasis where it belongs, and revising sentences for clarity and rhythm."
 image: "focus.png"
 ---
 

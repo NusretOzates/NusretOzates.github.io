@@ -1,8 +1,26 @@
-title: 'Systematic comparison of GPT models for the analysis of pathology reports
-  in a low-resource language: A case study for Turkish'
-authors: Omer Faruk Dilbaz, **Muhammet Nusret Ozates**, Beyza Bolat, Cigdem Gunduz-Demir,
-  Ibrahim Kulac
-venue: American Journal of Clinical Pathology, Volume 164, Issue 5, November 2025
-links:
-- label: DOI
-  href: https://doi.org/10.1093/ajcp/aqaf091
+title: 'Systematic comparison of GPT models for the analysis of pathology reports in a low-resource language: A case study for Turkish'
+type: article
+key: dilbaz2025gptpathology
+authors:
+  - given: Omer Faruk
+    family: Dilbaz
+  - given: Muhammet Nusret
+    family: Ozates
+    highlight: true
+  - given: Beyza
+    family: Bolat
+  - given: Cigdem
+    family: Gunduz-Demir
+  - given: Ibrahim
+    family: Kulac
+year: 2025
+journal: American Journal of Clinical Pathology
+volume: 164
+issue: 5
+pages: '721–729'
+doi: 10.1093/ajcp/aqaf091
+summary: >-
+  We evaluated GPT-3.5 Turbo, GPT-4o mini, and GPT-4o on information extraction from
+  759 Turkish surgical pathology reports covering five procedures. GPT-4o was the
+  most accurate of the models tested. English translation improved accuracy
+  especially for the other two models.

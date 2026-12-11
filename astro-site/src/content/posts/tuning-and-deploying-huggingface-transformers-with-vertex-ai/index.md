@@ -2,6 +2,7 @@
 title: "Tuning and Deploying Huggingface Transformers with Vertex AI — Part 3 Start Distributed Tuning and…"
 date: 2022-10-15
 categories: [llm, ml, mlops]
+description: "Run a distributed hyperparameter tuning job on Vertex AI, find the best trial, and deploy its Hugging Face transformer to a prediction endpoint."
 image: "img_0.png"
 mediumUrl: "https://medium.com/devops-dev/tuning-and-deploying-huggingface-transformers-with-vertex-ai-part-3-start-distributed-tuning-and-e0943bfc9d4b"
 ---

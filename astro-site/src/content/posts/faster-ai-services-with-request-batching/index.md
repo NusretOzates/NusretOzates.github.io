@@ -2,6 +2,7 @@
 title: "Faster AI Services with Request Batching"
 date: 2022-08-11
 categories: [ml, software]
+description: "An experiment in batching inference requests to increase throughput, with benchmarks and a discussion of latency and production trade-offs."
 image: "img_0.png"
 mediumUrl: "https://medium.com/devops-dev/faster-ai-services-with-request-batching-17c9a0b33129"
 ---

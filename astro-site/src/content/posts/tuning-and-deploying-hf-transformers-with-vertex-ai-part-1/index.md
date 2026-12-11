@@ -2,6 +2,7 @@
 title: "Tuning and Deploying HF Transformers with Vertex AI — Part 1 Preparing Prerequisites and Dataset"
 date: 2022-10-07
 categories: [llm, ml, mlops]
+description: "Set up a Vertex AI Workbench instance, create a container repository, and upload training data to Cloud Storage for a transformer tuning job."
 image: "img_0.png"
 mediumUrl: "https://medium.com/devops-dev/tuning-and-deploying-hf-transformers-with-vertex-ai-part-1-preparing-prerequisites-and-dataset-9794ebe8e291"
 ---

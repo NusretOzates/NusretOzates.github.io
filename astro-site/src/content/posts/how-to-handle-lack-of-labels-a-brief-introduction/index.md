@@ -2,6 +2,7 @@
 title: "How to Handle Lack of Labels: A Brief Introduction"
 date: 2022-09-28
 categories: [ml]
+description: "A survey of ways to learn with limited labeled data, from weak supervision and self-training to transfer learning and active learning."
 image: "img_0.jpg"
 mediumUrl: "https://medium.com/@m.nusret.ozates/how-to-handle-lack-of-labels-a-brief-introduction-97a1e96b3e1f"
 ---

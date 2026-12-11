@@ -1,5 +1,10 @@
 ---
 import "@fontsource-variable/geist";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import displayFont from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2?url";
+import editorialFont from "@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2?url";
+import editorialStyles from "../styles/editorial.css?url";
+import homeStyles from "../styles/home-typography.css?url";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/700.css";
@@ -21,6 +26,9 @@ const {
 const fullTitle = title === "Nusret Özateş" ? title : `${title} · Nusret Özateş`;
 const gaId = import.meta.env.PUBLIC_GA_ID ?? "G-FVW7859HWV";
 const enableAnalytics = import.meta.env.PROD && Boolean(gaId);
+// The comparison builds keep A's type or B's cover. The main site pairs the cinema cover with Newsreader.
+const useNewsreader = import.meta.env.PUBLIC_EDITION !== "current";
+const editorial = useNewsreader && !overlayHeader;
 ---
 
 <!doctype html>
@@ -31,12 +39,8 @@ const enableAnalytics = import.meta.env.PROD && Boolean(gaId);
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate icon" href="/favicon.png" type="image/png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href={useNewsreader ? editorialFont : displayFont} as="font" type="font/woff2" crossorigin />
+    {useNewsreader && <link rel="stylesheet" href={editorial ? editorialStyles : homeStyles} />}
     <title>{fullTitle}</title>
     <slot name="head" />
     <script is:inline>
@@ -66,8 +70,8 @@ const enableAnalytics = import.meta.env.PROD && Boolean(gaId);
       )
     }
   </head>
-  <body>
-    <SiteHeader overlay={overlayHeader} />
+  <body id="top">
+    <SiteHeader overlay={overlayHeader} editorial={editorial} />
     <main>
       <slot />
     </main>
@@ -85,10 +89,11 @@ const enableAnalytics = import.meta.env.PROD && Boolean(gaId);
         <div class="cmd-body">
           <div id="cmd-pagefind"></div>
           <p id="cmd-search-fallback" class="cmd-fallback" hidden>
-            Full-text index loads after build. Browse directly:
+            Search is unavailable. Browse by section instead.
           </p>
           <div class="cmd-quick">
             <a href="/posts/">All Articles</a>
+            <a href="/research/">Research</a>
             <a href="/talks/">Conference Talks</a>
             <a href="/videos/">YouTube Series</a>
             <a href="/notes/">Quick Notes</a>
@@ -146,11 +151,7 @@ const enableAnalytics = import.meta.env.PROD && Boolean(gaId);
           pfLoaded = true;
           const fallback = document.getElementById("cmd-search-fallback");
           try {
-            const res = await fetch("/pagefind/pagefind-ui.js", { method: "HEAD" });
-            if (!res.ok) {
-              if (fallback) fallback.hidden = false;
-              return;
-            }
+            if (fallback) fallback.hidden = true;
             if (!document.querySelector('link[href="/pagefind/pagefind-ui.css"]')) {
               const link = document.createElement("link");
               link.rel = "stylesheet";
@@ -177,6 +178,7 @@ const enableAnalytics = import.meta.env.PROD && Boolean(gaId);
               }, 60);
             }
           } catch {
+            pfLoaded = false;
             if (fallback) fallback.hidden = false;
           }
         }

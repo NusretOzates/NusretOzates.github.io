@@ -2,6 +2,7 @@
 title: "Tuning and Deploying Huggingface Transformers with Vertex AI — Part 2 Training Code"
 date: 2022-10-08
 categories: [llm, ml, mlops]
+description: "Build and containerize a Hugging Face transformer trainer that supports single-device, multi-device, and multi-worker training on Vertex AI."
 image: "img_0.png"
 mediumUrl: "https://medium.com/devops-dev/tuning-and-deploying-hf-transformers-with-vertex-ai-part-2-training-code-591186445a2a"
 ---

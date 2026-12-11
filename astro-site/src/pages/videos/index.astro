@@ -39,18 +39,21 @@ const singleCount = videos.filter((v) => v.data.kind === "video").length;
           ? `video-${video.data.videoId}`
           : `playlist-${video.data.playlistId}`;
         const embedSrc = isSingle
-          ? `https://www.youtube.com/embed/${video.data.videoId}`
-          : `https://www.youtube.com/embed/videoseries?list=${video.data.playlistId}`;
+          ? `https://www.youtube-nocookie.com/embed/${video.data.videoId}?autoplay=1`
+          : `https://www.youtube-nocookie.com/embed/videoseries?list=${video.data.playlistId}&autoplay=1`;
         return (
           <article class="playlist" id={anchorId}>
             <div class="embed">
-              <iframe
-                src={embedSrc}
-                title={video.data.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen
-                loading="lazy"
-              />
+              <a
+                class="video-preview"
+                data-video-embed={embedSrc}
+                data-video-title={video.data.title}
+                aria-label={`Play ${video.data.title}`}
+                href={video.data.href}
+              >
+                <img src={video.data.thumbnail} alt="" width="480" height="360" loading="lazy" decoding="async" />
+                <span class="video-play" aria-hidden="true"></span>
+              </a>
             </div>
             <div class="playlist-meta">
               <div class="meta-row">
@@ -71,6 +74,24 @@ const singleCount = videos.filter((v) => v.data.kind === "video").length;
   </div>
 </BaseLayout>
 
+<script>
+  document.querySelectorAll<HTMLAnchorElement>("[data-video-embed]").forEach((preview) => {
+    preview.addEventListener("click", (event) => {
+      const { videoEmbed, videoTitle } = preview.dataset;
+      if (!videoEmbed || !videoTitle || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+
+      const player = document.createElement("iframe");
+      player.src = videoEmbed;
+      player.title = videoTitle;
+      player.allow = "autoplay; encrypted-media; picture-in-picture";
+      player.allowFullscreen = true;
+      preview.replaceWith(player);
+      player.focus({ preventScroll: true });
+    });
+  });
+</script>
+
 <style>
   .videos-hero {
     position: relative;
@@ -79,7 +100,7 @@ const singleCount = videos.filter((v) => v.data.kind === "video").length;
     background: var(--bg-elevated);
   }
 
-  .videos-hero-bg {
+  :global([data-theme="light"]) .videos-hero-bg {
     position: absolute;
     inset: 0;
     background:
@@ -162,7 +183,7 @@ const singleCount = videos.filter((v) => v.data.kind === "video").length;
     overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--border);
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: calc(var(--header-height, 4rem) + 1rem);
   }
 
   .embed {
@@ -171,12 +192,59 @@ const singleCount = videos.filter((v) => v.data.kind === "video").length;
     background: #070b10;
   }
 
-  .embed iframe {
+  .video-preview,
+  .embed :global(iframe) {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     border: 0;
+  }
+
+  .video-preview {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .video-preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .video-play {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 45%);
+  }
+
+  .video-play::before {
+    content: "";
+    margin-inline-start: 0.2rem;
+    border-block: 0.5rem solid transparent;
+    border-inline-start: 0.75rem solid currentColor;
+  }
+
+  .video-preview:hover .video-play,
+  .video-preview:focus-visible .video-play {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .video-preview:focus-visible,
+  .embed :global(iframe:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
   }
 
   .playlist-meta {

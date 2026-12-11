@@ -2,6 +2,7 @@
 title: "Things you need to know about Docker to get started"
 date: 2020-11-08
 categories: [ml, mlops]
+description: "A practical introduction to Docker images, containers, and Dockerfiles, with examples of networking and running multiple services with Compose."
 image: "img_0.png"
 mediumUrl: "https://medium.com/carbon-consulting/things-you-need-to-know-about-docker-to-get-started-565979482a86"
 ---

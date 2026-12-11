@@ -1,0 +1,22 @@
+---
+import { thumbnailInfo } from "../utils/thumbnails";
+
+interface Props {
+  src: string;
+  alt: string;
+  sizes: string;
+  loading?: "eager" | "lazy";
+}
+const { src, alt, sizes, loading = "lazy" } = Astro.props;
+const { width, height, variants } = await thumbnailInfo(src);
+---
+<img
+  src={`/thumbs/${variants[0].name}.webp`}
+  srcset={variants.map(({name, size}) => `/thumbs/${name}.webp ${size}w`).join(", ")}
+  {sizes}
+  {width}
+  {height}
+  {alt}
+  {loading}
+  decoding="async"
+/>

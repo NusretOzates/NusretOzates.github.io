@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Portfolio comparison · Nusret Özateş</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #ebeae6; color: #252420; font: 14px/1.4 system-ui, sans-serif; }
+    header, .controls, .modes, .label, .panes { display: flex; align-items: center; }
+    header { background: #faf9f6; border-bottom: 1px solid #cccac4; padding: 12px 2.2vw; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+    h1 { font: 500 22px/1.2 Georgia, serif; letter-spacing: -0.03em; margin: 0; }
+    .controls { gap: 10px; flex-wrap: wrap; }
+    .modes { border: 1px solid #cfcdc7; padding: 3px; border-radius: 7px; }
+    button, select { font: inherit; cursor: pointer; color: inherit; }
+    button { border: 0; background: none; padding: 6px 12px; border-radius: 4px; }
+    button[aria-pressed="true"] { color: #fff; background: #262625; }
+    select { border: 1px solid #cfcdc7; background: transparent; border-radius: 6px; padding: 8px 10px; }
+    main { padding: 0 2.2vw 2vw; }
+    .panes { align-items: flex-start; gap: 1.6vw; justify-content: center; }
+    section { min-width: 0; flex: 1; max-width: 1600px; }
+    .label { padding: 15px 0 11px; justify-content: space-between; gap: 0.3rem; }
+    h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    a { color: inherit; font-size: 13px; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .frame { overflow: hidden; background: #181817; box-shadow: 0 1px 5px #0002; }
+    iframe { display: block; border: none; transform-origin: top left; }
+    .phone section { max-width: 390px; }
+    @media (max-width: 730px) {
+      h1 { font-size: 20px; }
+      .controls { width: 100%; gap: 5px; justify-content: space-between; }
+      button, select { font-size: 12px; }
+      button { padding-inline: 7px; }
+      h2, a { font-size: 12px; }
+      .label { flex-wrap: wrap; }
+      header { padding-block: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Portfolio comparison</h1>
+    <div class="controls">
+      <select aria-label="Page to compare">
+        <option value="/">Home</option>
+        <option value="/#studio">About</option>
+        <option value="/posts/">Writing</option>
+        <option value="/posts/gnn_basics/">Article</option>
+        <option value="/research/">Research</option>
+        <option value="/talks/">Talks</option>
+        <option value="/videos/">Videos</option>
+        <option value="/notes/">Notes</option>
+      </select>
+      <div class="modes" role="group" aria-label="Display">
+        <button data-view="desktop">Desktop</button>
+        <button data-view="phone">Phone</button>
+        <button data-view="current">A</button>
+        <button data-view="editorial">B</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="panes">
+      <section id="current">
+        <div class="label"><h2>A · Current</h2><a target="_blank" rel="noopener">Open ↗</a></div>
+        <div class="frame"><iframe title="A · Current portfolio"></iframe></div>
+      </section>
+      <section id="editorial">
+        <div class="label"><h2>B · Editorial</h2><a target="_blank" rel="noopener">Open ↗</a></div>
+        <div class="frame"><iframe title="B · Editorial portfolio"></iframe></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const sections = document.querySelectorAll("section");
+    const buttons = document.querySelectorAll("button");
+    const page = document.querySelector("select");
+    let mode = innerWidth < 1000 ? "phone" : "desktop";
+
+    function fit() {
+      document.querySelector(".panes").classList.toggle("phone", mode === "phone");
+      buttons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.view === mode)));
+      const single = mode === "current" || mode === "editorial";
+      sections.forEach(section => section.hidden = single && section.id !== mode);
+      for (const section of sections) {
+        if (section.hidden) continue;
+        const frame = section.querySelector(".frame");
+        const iframe = frame.querySelector("iframe");
+        const width = single ? frame.clientWidth : mode === "phone" ? 390 : Math.max(1180, frame.clientWidth);
+        const scale = frame.clientWidth / width;
+        const available = Math.max(410, innerHeight - frame.getBoundingClientRect().top - scrollY - 20);
+        const height = single ? available : mode === "phone" ? 844 : Math.min(960, Math.max(730, Math.floor(available / scale)));
+        iframe.width = width;
+        iframe.height = height;
+        iframe.style.transform = "scale(" + scale + ")";
+        frame.style.height = Math.ceil(height * scale) + "px";
+      }
+    }
+    function loadPair() {
+      for (const section of sections) {
+        const url = new URL(page.value, location.href);
+        if (section.id === "current") url.port = "4387";
+        section.querySelector("a").href = url;
+        section.querySelector("iframe").src = url;
+      }
+    }
+    buttons.forEach(button => button.addEventListener("click", () => {
+      mode = button.dataset.view;
+      fit();
+    }));
+    page.addEventListener("change", loadPair);
+    window.addEventListener("resize", fit);
+    fit();
+    loadPair();
+  </script>
+</body>
+</html>

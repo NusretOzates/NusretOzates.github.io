@@ -1,0 +1,183 @@
+@import "./newsreader.css";
+
+html:root {
+  --page-width: min(73rem, 100% - clamp(2.25rem, 8vw, 8rem));
+}
+
+html:root body {
+  .site-header {
+    background: var(--bg);
+    border: 0;
+    backdrop-filter: none;
+  }
+  .nav-inner {
+    width: var(--page-width);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 0.9rem 0;
+    justify-content: space-between;
+  }
+  .brand { gap: 1.1rem; }
+  .brand .initials {
+    display: inline-block;
+    font: 500 1.85rem/1 var(--font-display);
+    letter-spacing: -0.09em;
+    padding-top: 0.2em;
+  }
+  .brand .city {
+    font: 400 0.84rem var(--font-body);
+    color: var(--text-muted);
+    letter-spacing: 0;
+  }
+  .nav-actions { gap: 0.15rem; }
+  .nav-actions .icon-btn {
+    border: 0;
+    background: none;
+    padding: 0.5rem;
+    min-height: 38px;
+    min-width: 36px;
+    justify-content: center;
+  }
+  .nav-actions .icon-btn:hover { color: var(--accent); }
+  .search-trigger span, .search-trigger kbd { display: none; }
+  .nav-actions .icon-btn svg { width: 17px; height: 17px; }
+  .site-footer { background: transparent; margin-top: 4rem; }
+  .footer-wordmark { font-size: 1.55rem; font-weight: 450; }
+  .footer-wordmark .brand-mark { display: none; }
+  .footer-inner, .footer-bottom { width: var(--page-width); padding-inline: 0; }
+  .footer-links { gap: 0.4rem 1.3rem; }
+  .footer-links a { padding-inline: 0; border: none; background: none; }
+
+  /* Use the same measure and light rules from the cover through the archives. */
+  .container, .archive-hero-inner, .writing-shell, .talks-hero-inner, .talks-shell,
+  .videos-hero-inner, .page:has(.playlist-grid), .article-hero-inner {
+    width: var(--page-width);
+    padding-inline: 0;
+  }
+  .studio { max-width: 66rem; }
+  .studio-copy h2, .section-head-row h2, #contact h2,
+  .research-section h2, .related-section h2 {
+    font-weight: 450;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .studio-copy h2, #contact h2 { font-size: clamp(2.4rem, 4vw, 3.6rem); }
+  .eyebrow, .studio dt, .talk-meta, .tc-meta, .publication-venue, .post-meta,
+  .card-meta, .lead-meta, .meta-facts, .archive-stats, .talks-stats, .videos-stats {
+    font-family: var(--font-body);
+    letter-spacing: normal;
+    text-transform: none;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+  }
+  .studio dt { font-weight: 550; color: var(--text); }
+  .vp-frame { border: none; border-radius: 1px; box-shadow: none; }
+  .vp-controls { border: 0; background: transparent; }
+  .vp-tab { font-family: var(--font-body); font-size: 0.85rem; }
+  .vp-thumb { border: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--accent); }
+  .content-section { border: 0; padding: 0; }
+  .content-section .container { padding-block: clamp(3rem, 6vw, 5rem); border-top: 1px solid var(--border-strong); }
+  .publication-body h3, .interest h3, .tc-body h3, .talk-body h3, .spotlight-body h2,
+  .video-info h3, .playlist-meta h2, .card-body h2, .lead-body h2, .related-card h3 {
+    font-weight: 450;
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+  .publication-year, .index-year-heading, .year-rail .year-sticky h2 {
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.04em;
+  }
+  .talk-body h3, .video-info h3, .tc-body h3, .card-body h2, .playlist-meta h2 { font-size: 1.6rem; }
+  .publication-venue { color: var(--text-muted); }
+  .publication-actions { font-family: var(--font-body); }
+  .contact-links a:first-child, .invite-cta, .yt-channel-cta {
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid currentColor;
+    color: var(--accent);
+    padding: 0.25rem 0;
+    background: none;
+  }
+  .contact-links a:first-child:hover, .invite-cta:hover, .yt-channel-cta:hover { color: var(--accent-hover); background: none; }
+  .contact-links { align-items: center; }
+  .contact-links a svg { display: none; }
+
+  /* Photography and diagrams sit on the page, with the caption underneath. */
+  .talk-card, .video-card, .lead-card, .magazine-grid .card, .timeline-card,
+  .stage-spotlight, .playlist, .notes-list li a, .pager-card, .related-card, .author-card {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    transform: none;
+  }
+  .talk-media, .video-thumb, .lead-media, .card-media, .tc-media, .spotlight-media, .embed {
+    border: none;
+    border-radius: 0;
+  }
+  .talk-body, .video-info, .card-body, .tc-body, .playlist-meta {
+    padding: 1.15rem 0 0;
+  }
+  .talk-meta, .tc-meta { gap: 0.3rem 1rem; flex-wrap: wrap; }
+  .talk-card:hover h3 a, .video-card:hover h3, .lead-card:hover h2,
+  .magazine-grid .card:hover h2, .timeline-card:hover h3 a { color: var(--accent); }
+  .lead-card, .stage-spotlight {
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 2.75rem;
+    margin-bottom: 2.75rem;
+  }
+  .lead-body, .spotlight-body { padding: 0.8rem 0; }
+  .lead-body h2, .spotlight-body h2 { font-size: clamp(2rem, 3.3vw, 3.2rem); }
+  .magazine-grid, .videos-grid, .playlist-grid, .year-cards { row-gap: 3rem; }
+  .tags span, .kind-badge, .latest-pill, .tag, .back-pill, .meta-btn {
+    padding: 0;
+    background: none;
+    border: 0;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+  }
+  .tags, .hero-tags { gap: 0.75rem; }
+  .tags span, .tag { color: var(--text-muted); }
+  .notes-list li a, .pager-card, .related-card, .author-card { border-top: 1px solid var(--border-strong); padding-inline: 0; }
+  .notes-list .note-title { font: 450 1.5rem var(--font-display); }
+  .archive-hero, .talks-hero, .videos-hero, .article-hero { background: none; border: none; }
+  .archive-hero-bg, .talks-hero-bg, .videos-hero-bg, .article-hero-aura, .article-hero::after { display: none; }
+  .article-hero-inner, .archive-hero-inner, .talks-hero-inner, .videos-hero-inner {
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .research-header h1, .archive-hero h1, .talks-hero h1, .videos-hero h1,
+  .article-hero h1, .listing-head h1, .search-head h1 {
+    font-weight: 430;
+    font-size: clamp(3rem, 6.4vw, 5.8rem);
+    line-height: 1.03;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .research-header { padding-block: clamp(3rem, 6vw, 5rem); }
+  .article-hero h1 { font-size: clamp(2.5rem, 5.2vw, 4.75rem); max-width: 25ch; }
+  .article-meta-bar { border: none; padding-top: 0.5rem; }
+  .prose-body { font: 400 clamp(1.2rem, 1.6vw, 1.35rem)/1.63 var(--font-display); letter-spacing: normal; }
+  .prose-body :is(h2,h3,h4) { font-weight: 500; line-height: 1.2; }
+  .prose-body h2 { font-size: 1.6em; }
+  .prose-body img { border-radius: 0; }
+
+  @media (min-width: 741px) {
+    .site-header .nav-links { justify-content: flex-end; }
+    .site-header .nav-inner { gap: 2rem; }
+  }
+  @media (max-width: 740px) {
+    .nav-inner { padding-block: 0.5rem; }
+    .brand { gap: 0.8rem; }
+    .brand .city { font-size: 0.78rem; }
+    .magazine-grid, .videos-grid, .playlist-grid, .year-cards { row-gap: 2rem; }
+    .lead-card, .stage-spotlight { gap: 0.75rem; margin-bottom: 2rem; padding-bottom: 1.5rem; }
+    .lead-media { min-height: 0; aspect-ratio: 16/9; }
+    .section-head-row { gap: 0.8rem; }
+  }
+  @media (max-width: 355px) {
+    .brand .city { display: none; }
+  }
+}
