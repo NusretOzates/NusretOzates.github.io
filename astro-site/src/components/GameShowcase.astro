@@ -1,0 +1,76 @@
+---
+import { getCollection } from "astro:content";
+import Icon from "./Icon.astro";
+import GameGallery from "./GameGallery.astro";
+
+interface Props {
+  featuredOnly?: boolean;
+}
+
+const { featuredOnly = false } = Astro.props;
+const games = (await getCollection("games")).sort((a, b) => b.data.released.valueOf() - a.data.released.valueOf());
+const Heading = featuredOnly ? "h3" : "h2";
+---
+
+{(featuredOnly ? games.slice(0, 1) : games).map(({ id, data: game }, index) => (
+  <article class:list={["game", { featured: featuredOnly }]} id={id} aria-label={game.title}>
+    {featuredOnly || !game.screenshots.length ? (
+      <a href={featuredOnly ? `/games/#${id}` : game.href} aria-label={featuredOnly ? `See ${game.title} screenshots` : game.title}>
+        <img class="cover" src={`/assets/games/${id}/cover.webp`} width="630" height="500" loading="lazy" decoding="async" alt={`${game.title} cover art`} />
+      </a>
+    ) : (
+      <GameGallery id={id} game={game} eager={index === 0} />
+    )}
+    <div class="copy">
+      <p class="meta">{game.released.getUTCFullYear()} · {game.engine} · {game.platform}</p>
+      <Heading>{game.title}</Heading>
+      <p class="description">{game.description}</p>
+      <div class="actions">
+        <a class="play" href={game.href} target="_blank" rel="noopener noreferrer">
+          {game.playLabel} <Icon name="arrow-up-right" size={17} />
+        </a>
+        {featuredOnly && game.screenshots.length > 0 && (
+          <a href={`/games/#${id}`}>Screenshots <Icon name="arrow-right" size={15} /></a>
+        )}
+      </div>
+    </div>
+  </article>
+))}
+
+<style>
+  .game {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(19rem, 1fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 5rem);
+    scroll-margin-top: calc(var(--header-height) + 2rem);
+  }
+  .game + .game {
+    margin-top: 4rem;
+    border-top: 1px solid var(--border-strong);
+    padding-top: 4rem;
+  }
+  .game.featured {
+    grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
+    align-items: center;
+  }
+  .cover { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .copy { max-width: 49ch; }
+  .meta { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+  h2, h3 {
+    font: 450 clamp(2.55rem, 4.2vw, 3.8rem)/1.06 var(--font-display);
+    letter-spacing: -0.04em;
+    margin: 0.85rem 0;
+  }
+  .description { margin: 0; font-size: 1.06rem; color: var(--text-secondary); text-wrap: pretty; }
+  .actions { display: flex; gap: 1rem 1.5rem; margin-top: 1.65rem; flex-wrap: wrap; }
+  .actions a { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.94rem; font-weight: 550; }
+  .play { padding: 0.65rem 1.1rem; color: var(--bg); background: var(--text); border-radius: 8px; }
+  .play:hover { background: var(--accent); }
+  @media (max-width: 740px) {
+    .game, .game.featured { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .cover { max-width: 26rem; }
+    .meta { font-size: 0.82rem; }
+    .actions { gap: 0.9rem; margin-top: 1.25rem; }
+  }
+</style>

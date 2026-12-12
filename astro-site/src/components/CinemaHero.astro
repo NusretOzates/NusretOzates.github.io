@@ -41,9 +41,12 @@ const { postCount, talkCount, pubCount } = Astro.props;
         <div class="cover-copy">
           <p class="location" lang="tr">İstanbul, Türkiye</p>
           <h1>Nusret <span>Özateş</span></h1>
-          <p class="cover-lede">Machine Learning Engineer<br />LLM post-training, evaluation &amp; agentic research</p>
+          <p class="cover-lede">
+            Machine learning engineer
+            <span>I train language models and study where they fail.</span>
+          </p>
           <div class="cover-actions">
-            <a class="cover-btn primary" href="/posts/">Read my writing <Icon name="arrow-right" /></a>
+            <a class="cover-btn primary" href="/posts/">Read my articles <Icon name="arrow-right" /></a>
             <a class="cover-btn" href="#studio">About me <Icon name="arrow-down" /></a>
           </div>
         </div>
@@ -220,6 +223,7 @@ const { postCount, talkCount, pubCount } = Astro.props;
     margin: 1rem auto 1.45rem;
     text-shadow: 0 1px 6px #00142855;
   }
+  .cover-lede span { display: block; text-wrap: balance; }
   .cover-actions { display: flex; justify-content: center; gap: 0.8rem; }
   .cover-btn {
     display: inline-flex;

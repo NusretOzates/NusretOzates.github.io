@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import CinemaHero from "../components/CinemaHero.astro";
 import EditorialCover from "../components/EditorialCover.astro";
 import VisualPerceptionPortrait from "../components/VisualPerceptionPortrait.astro";
+import GameShowcase from "../components/GameShowcase.astro";
 import PublicationList from "../components/PublicationList.astro";
 import ArchiveImage from "../components/ArchiveImage.astro";
 import Icon, { type IconName } from "../components/Icon.astro";
@@ -37,7 +38,7 @@ const socials: { label: string; href: string; icon: IconName }[] = [
 
 <BaseLayout
   title="Nusret Özateş"
-  description="Machine Learning Engineer in Istanbul — LLM post-training, evaluation, agentic development & research, clinical pathology NLP, and production MLOps."
+  description="Nusret Özateş is a machine learning engineer in Istanbul. Read his work on training and evaluating language models, graph neural networks and computational pathology."
   overlayHeader={!editorial}
 >
   <Fragment slot="head">
@@ -65,15 +66,36 @@ const socials: { label: string; href: string; icon: IconName }[] = [
     </div>
     <div class="studio-copy">
       <p class="eyebrow">About me</p>
-      <h2 id="about-title">From training data to real-world evaluation</h2>
+      <h2 id="about-title">Hi, I’m Nusret.</h2>
       <p class="intro">
-        I’m Muhammet Nusret Özateş, a machine learning engineer in Istanbul.
-        I work on what language models learn from their training data and how we can tell when they’re ready for production.
+        I’m part of the team that trains and evaluates Trendyol’s in-house language model. I keep coming back to two questions.
+        Which examples should we train on? And how do we know the next version is actually better?
       </p>
       <dl>
-        <div><dt>Currently</dt><dd>At <strong>Trendyol</strong>, I curate fine-tuning datasets, run post-training and design evaluations for the Core NLP &amp; LLM team.</dd></div>
-        <div><dt>Exploring</dt><dd>How AI agents can help engineers run experiments and review their results.</dd></div>
-        <div><dt>Background</dt><dd>I studied Turkish pathology reports at <a href="/research/">Koç University’s KUIS AI Lab</a> for my M.Sc. Before that, I built cloud ML systems.</dd></div>
+        <div>
+          <dt>Engineering</dt>
+          <dd>
+            I’m as interested in the software around a model as I am in the model itself.
+            I build machine learning systems end to end, from collecting and preparing data to training, evaluating and deploying models.
+            I automate that cycle so fresh data feeds the next round of training and updated models reach production.
+          </dd>
+        </div>
+        <div>
+          <dt>Research</dt>
+          <dd>
+            My research spans the slides pathologists examine and the reports they write.
+            I’ve trained models to classify and segment tissue and used language models to extract findings from Turkish reports.
+            For my master’s thesis at Koç University, I turned the boundary between a tumor and nearby tissue into a graph.
+            That let me use a graph neural network to score how pancreatic neuroendocrine tumors (PanNETs) invade surrounding tissue.
+          </dd>
+        </div>
+        <div>
+          <dt>Writing</dt>
+          <dd>
+            I write to figure things out. Sometimes it’s a line of code I thought I understood.
+            Sometimes it’s a question I wish I’d asked earlier in my career.
+          </dd>
+        </div>
       </dl>
       <a class="text-link" href="#contact">Get in touch <Icon name="arrow-down" /></a>
     </div>
@@ -86,7 +108,7 @@ const socials: { label: string; href: string; icon: IconName }[] = [
       <div class="section-head-row">
         <h2 id="writing-heading">Selected writing</h2>
         <a class="all-link" href="/posts/">
-          <span>Explore all {posts.length} articles</span>
+          <span>All {posts.length} articles</span>
           <Icon name="arrow-right" size={14} />
         </a>
       </div>
@@ -162,7 +184,7 @@ const socials: { label: string; href: string; icon: IconName }[] = [
     <div class="container">
       <div class="section-head-row">
         <h2 id="publications-heading">Peer-reviewed publications</h2>
-        <a class="all-link" href="/research/">Explore research <Icon name="arrow-right" /></a>
+        <a class="all-link" href="/research/">More about my research <Icon name="arrow-right" /></a>
       </div>
       <PublicationList />
     </div>
@@ -174,7 +196,7 @@ const socials: { label: string; href: string; icon: IconName }[] = [
       <div class="section-head-row">
         <div>
           <h2 id="talks-heading">Talks and workshops</h2>
-          <p class="section-sub">Conferences, workshops and open-source meetups.</p>
+          <p class="section-sub">Recent talks on AI agents, language models and digital pathology.</p>
         </div>
         <a class="all-link" href="/talks/">
           <span>All {talks.length} talks</span>
@@ -213,11 +235,11 @@ const socials: { label: string; href: string; icon: IconName }[] = [
     <div class="container">
       <div class="section-head-row">
         <div>
-          <h2 id="videos-heading">Video series</h2>
-          <p class="section-sub">Paper reviews, conversations and tutorials in Turkish.</p>
+          <h2 id="videos-heading">Videos in Turkish</h2>
+          <p class="section-sub">I walk through research papers and show how I evaluate language models.</p>
         </div>
         <a class="all-link" href="/videos/">
-          <span>Watch all series</span>
+          <span>All videos</span>
           <Icon name="arrow-right" size={14} />
         </a>
       </div>
@@ -247,12 +269,24 @@ const socials: { label: string; href: string; icon: IconName }[] = [
       </div>
     </div>
   </section>
+  <section id="games" class="content-section" aria-labelledby="games-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <h2 id="games-heading">Games</h2>
+          <p class="section-sub">I’ve spent most of my life playing games. Now I’m making them, too.</p>
+        </div>
+        <a class="all-link" href="/games/">All games <Icon name="arrow-right" size={14} /></a>
+      </div>
+      <GameShowcase featuredOnly />
+    </div>
+  </section>
   <section id="contact" class="container" aria-labelledby="contact-title">
     <p class="eyebrow">Contact</p>
-    <h2 id="contact-title">Let’s work together</h2>
-    <p>Have a question about LLM evaluation, a research idea or a speaking invitation?</p>
+    <h2 id="contact-title">Get in touch</h2>
+    <p>Questions about an article, ideas for a research project or an invitation to speak? I’d love to hear from you.</p>
     <div class="contact-links">
-      <a href="mailto:m.nusret.ozates@gmail.com"><Icon name="mail" /> Get in touch</a>
+      <a href="mailto:m.nusret.ozates@gmail.com"><Icon name="mail" /> Email me</a>
       <a class="text-link" href="https://www.linkedin.com/in/nusret-ozates/">LinkedIn <Icon name="arrow-up-right" /></a>
     </div>
   </section>
@@ -299,7 +333,7 @@ const socials: { label: string; href: string; icon: IconName }[] = [
   }
   .all-link, .text-link { color: var(--accent); }
   .all-link:hover, .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .studio, #contact { scroll-margin-top: var(--header-height); }
+  .studio, #games, #contact { scroll-margin-top: var(--header-height); }
   .studio {
     padding-block: clamp(3rem, 7vw, 6rem);
     display: grid;

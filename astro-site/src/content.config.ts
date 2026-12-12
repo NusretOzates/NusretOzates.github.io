@@ -50,6 +50,23 @@ const videos = defineCollection({
   }),
 });
 
+const games = defineCollection({
+  loader: glob({ base: "./src/content/games", pattern: "**/*.yaml" }),
+  schema: z.object({
+    title: z.string(),
+    released: z.coerce.date(),
+    engine: z.string(),
+    platform: z.string(),
+    description: z.string(),
+    href: z.string().url(),
+    playLabel: z.string(),
+    screenshots: z.array(z.object({
+      image: z.string(),
+      alt: z.string(),
+    })).default([]),
+  }),
+});
+
 const publications = defineCollection({
   loader: glob({ base: "./src/content/publications", pattern: "**/*.{yaml,yml,json}" }),
   schema: z.object({
@@ -80,4 +97,4 @@ const publications = defineCollection({
   ])),
 });
 
-export const collections = { posts, notes, talks, videos, publications };
+export const collections = { posts, notes, talks, videos, publications, games };

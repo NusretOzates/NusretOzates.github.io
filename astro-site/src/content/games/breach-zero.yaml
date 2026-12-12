@@ -1,0 +1,18 @@
+title: Breach Zero
+released: "2026-12-11"
+engine: Godot 4
+platform: Desktop & mobile web
+description: >-
+  In my first game, bringing down a warship is only half the fight.
+  Fly through waves of enemy ships, then board the flagship and fight your way across its decks on foot.
+href: https://nusretozates.itch.io/breach-zero
+playLabel: Play free on itch.io
+screenshots:
+  - image: prism
+    alt: A blue-armored pilot fights aboard the Prism Core, beside a glowing crystal reactor.
+  - image: space
+    alt: A starfighter dodges incoming fire as it approaches the Prism Core in space.
+  - image: overlord
+    alt: The pilot faces the troops of the Apex Overlord on a red-lit bridge.
+  - image: hive
+    alt: A starfighter approaches the Hive Carrier against a violet nebula.

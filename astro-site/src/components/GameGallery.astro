@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  id: string;
+  game: CollectionEntry<"games">["data"];
+  eager: boolean;
+}
+
+const { id, game, eager } = Astro.props;
+const base = `/assets/games/${id}`;
+---
+
+<fieldset aria-label={`${game.title} screenshots`}>
+  {game.screenshots.map(({ image, alt }, i) => (
+    <>
+      <input type="radio" name={`gallery-${id}`} id={`${id}-shot-${i}`} checked={i === 0} />
+      <label for={`${id}-shot-${i}`}>
+        <img src={`${base}/${image}-small.webp`} alt={`Screenshot ${i + 1}: ${alt}`} width="320" height="180" loading="lazy" />
+      </label>
+      <a href={`${base}/${image}.webp`} target="_blank" rel="noopener noreferrer" aria-label={`Open full-size screenshot. ${alt}`}>
+        <img src={`${base}/${image}.webp`} alt={alt} loading={eager && !i ? "eager" : "lazy"} width="1440" height="810" />
+      </a>
+    </>
+  ))}
+</fieldset>
+
+<style>
+  fieldset {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.5rem, 1vw, 0.9rem);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  img { display: block; width: 100%; height: auto; }
+  input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  label { cursor: pointer; opacity: 0.62; }
+  label:hover, input:checked + label, input:focus-visible + label { opacity: 1; }
+  input:checked + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input:focus-visible + label { outline: 3px double var(--text); outline-offset: 3px; }
+  a { grid-area: 1 / 1 / 2 / -1; display: none; cursor: zoom-in; }
+  input:checked + label + a { display: block; }
+</style>
