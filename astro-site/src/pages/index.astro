@@ -300,11 +300,17 @@ const socials: { label: string; href: string; icon: IconName }[] = [
   </section>
   <script>
     // Load Instagram only when the reader approaches the end of the page.
-    const postcards = document.getElementById("postcards");
+    const postcards = document.querySelector<HTMLElement>("#postcards .instagram-profile");
     if (postcards) {
       const observer = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
+        // Keep Instagram's three-column layout even on narrow phones.
+        const embedWidth = 1168;
+        postcards.style.setProperty("--embed-width", `${embedWidth}px`);
+        new ResizeObserver(([box]) => {
+          postcards.style.setProperty("--embed-scale", String(box.contentRect.width / embedWidth));
+        }).observe(postcards);
         const script = document.createElement("script");
         script.src = "https://www.instagram.com/embed.js";
         document.head.append(script);
@@ -368,8 +374,7 @@ const socials: { label: string; href: string; icon: IconName }[] = [
   .instagram-profile {
     position: relative;
     width: 100%;
-    aspect-ratio: 3.6;
-    max-height: 300px;
+    aspect-ratio: 3 / 2;
     overflow: clip;
     border-radius: 12px;
     background: var(--surface);
@@ -387,25 +392,23 @@ const socials: { label: string; href: string; icon: IconName }[] = [
     min-width: 0 !important;
     margin: 0 !important;
   }
-  /* Center the first of two rows. The embed has a 158px header and 64px footer. */
+  /* Align both rows above Instagram's footer, independent of the profile header. */
   .instagram-profile :global(iframe.instagram-media) {
     position: absolute;
-    top: 50%;
-    transform: translateY(calc(-25% - 103px));
-  }
-  @media (max-width: 600px) {
-    .instagram-profile { aspect-ratio: 2.8; }
-    .instagram-profile :global(iframe.instagram-media) {
-      transform: translateY(calc(-25% - 111px));
-    }
+    bottom: 0;
+    left: 0;
+    width: var(--embed-width) !important;
+    max-width: none !important;
+    transform-origin: bottom left;
+    transform: scale(var(--embed-scale, 1)) translateY(65px);
   }
   /* Keep the full profile reachable when tabbing into the embed. */
   .instagram-profile:has(:global(iframe:focus-visible)) {
     aspect-ratio: auto;
-    max-height: none;
   }
   .instagram-profile :global(iframe.instagram-media:focus-visible) {
     position: static;
+    width: 100% !important;
     transform: none;
   }
   .studio {
