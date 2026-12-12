@@ -4,14 +4,9 @@ html:root .cover-copy h1 {
   font-size: clamp(3.25rem, min(10vw, 13svh), 8.25rem);
   font-weight: 450;
   letter-spacing: -0.055em;
-  /* Leave room for the italic Ö above the cap height. */
+  /* Leave room for the dots above the Ö. */
   padding-top: 0.21em;
   margin-bottom: -0.1em;
-}
-
-html:root .cover-copy h1 span {
-  font-style: italic;
-  font-weight: 390;
 }
 
 html:root main :is(h2, h3) {

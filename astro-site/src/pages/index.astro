@@ -26,6 +26,8 @@ const recentTalks = talks.slice(0, 3);
 const editorial = import.meta.env.PUBLIC_EDITION === "editorial";
 const counts = { postCount: posts.length, talkCount: talks.length, pubCount: publications.length };
 
+const instagram = "https://www.instagram.com/nusret_geziyor/";
+
 const socials: { label: string; href: string; icon: IconName }[] = [
   { label: "GitHub", href: "https://github.com/NusretOzates", icon: "github" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/nusret-ozates/", icon: "linkedin" },
@@ -281,6 +283,35 @@ const socials: { label: string; href: string; icon: IconName }[] = [
       <GameShowcase featuredOnly />
     </div>
   </section>
+  <section id="postcards" class="content-section" aria-labelledby="postcards-heading">
+    <div class="container">
+      <div class="section-head-row">
+        <div>
+          <h2 id="postcards-heading">Postcards</h2>
+          <p class="section-sub">I like getting lost in new places. Sometimes I remember to take a photo.</p>
+        </div>
+      </div>
+      <div class="instagram-profile">
+        <blockquote class="instagram-media" data-instgrm-permalink={instagram} data-instgrm-version="14">
+          <a href={instagram}>@nusret_geziyor</a>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+  <script>
+    // Load Instagram only when the reader approaches the end of the page.
+    const postcards = document.getElementById("postcards");
+    if (postcards) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const script = document.createElement("script");
+        script.src = "https://www.instagram.com/embed.js";
+        document.head.append(script);
+      }, { rootMargin: "600px" });
+      observer.observe(postcards);
+    }
+  </script>
   <section id="contact" class="container" aria-labelledby="contact-title">
     <p class="eyebrow">Contact</p>
     <h2 id="contact-title">Get in touch</h2>
@@ -333,7 +364,50 @@ const socials: { label: string; href: string; icon: IconName }[] = [
   }
   .all-link, .text-link { color: var(--accent); }
   .all-link:hover, .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .studio, #games, #contact { scroll-margin-top: var(--header-height); }
+  .studio, #games, #postcards, #contact { scroll-margin-top: var(--header-height); }
+  .instagram-profile {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3.6;
+    max-height: 300px;
+    overflow: clip;
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .instagram-profile blockquote {
+    height: 100%;
+    align-content: center;
+    text-align: center;
+  }
+  /* Instagram replaces the blockquote with an iframe with inline sizing. */
+  .instagram-profile :global(.instagram-media) {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  /* Center the first of two rows. The embed has a 158px header and 64px footer. */
+  .instagram-profile :global(iframe.instagram-media) {
+    position: absolute;
+    top: 50%;
+    transform: translateY(calc(-25% - 103px));
+  }
+  @media (max-width: 600px) {
+    .instagram-profile { aspect-ratio: 2.8; }
+    .instagram-profile :global(iframe.instagram-media) {
+      transform: translateY(calc(-25% - 111px));
+    }
+  }
+  /* Keep the full profile reachable when tabbing into the embed. */
+  .instagram-profile:has(:global(iframe:focus-visible)) {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .instagram-profile :global(iframe.instagram-media:focus-visible) {
+    position: static;
+    transform: none;
+  }
   .studio {
     padding-block: clamp(3rem, 7vw, 6rem);
     display: grid;

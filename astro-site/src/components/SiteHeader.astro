@@ -85,11 +85,11 @@ const path = Astro.url.pathname;
     menu.setAttribute("aria-expanded", String(open));
   }
 
-
-  menu.addEventListener("click", () => {
+  menu.addEventListener("click", (event) => {
     const open = !header.classList.contains("menu-open");
     toggleMenu(open);
-    if (open) links.querySelector("a")?.focus();
+    // Only keyboard and assistive activation need focus moved into the list.
+    if (open && event.detail === 0) links.querySelector("a")?.focus();
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && header.classList.contains("menu-open")) {
@@ -100,8 +100,12 @@ const path = Astro.url.pathname;
   document.addEventListener("click", (event) => {
     if (!menu.contains(event.target as Node)) toggleMenu(false);
   });
-  header.addEventListener("focusout", (event) => {
-    if (!header.contains(event.relatedTarget as Node)) toggleMenu(false);
+  // Safari can blur the previous link with no relatedTarget before a tap
+  // becomes a click. Keep the list visible until focus actually moves outside.
+  document.addEventListener("focusin", (event) => {
+    if (header.classList.contains("menu-open") && !header.contains(event.target as Node)) {
+      toggleMenu(false);
+    }
   });
   window.matchMedia("(max-width: 740px)").addEventListener("change", () => toggleMenu(false));
   const measureHeader = () => {
