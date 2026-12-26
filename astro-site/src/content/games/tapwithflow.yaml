@@ -1,0 +1,18 @@
+title: TapWithFlow
+released: "2026-12-26"
+engine: Godot 4.8
+platform: Desktop & mobile web
+description: >-
+  I built this four-lane rhythm game around 11 tracks, from Anatolian disco to guitar rock.
+  Tap and hold notes to the beat. If your Flow meter hits zero, the music slows to a stop like a tape player.
+href: https://nusretozates.itch.io/tapwithflow
+playLabel: Play free on itch.io
+screenshots:
+  - image: cyber-voltage
+    alt: Neon arrows fall across four lanes as a 48-note streak lights up the Cyber Voltage stage.
+  - image: anatolian-groove
+    alt: Lanterns and a bağlama frame the note lanes on the Anatolian Groove stage.
+  - image: high-voltage
+    alt: A long yellow hold note reaches the beat line in the fiery High Voltage stage.
+  - image: stage-select
+    alt: The stage selection screen shows Cyber Voltage at 145 BPM with four difficulty levels.
