@@ -7,14 +7,14 @@ const playlistCount = videos.filter((v) => v.data.kind !== "video").length;
 const singleCount = videos.filter((v) => v.data.kind === "video").length;
 ---
 
-<BaseLayout title="Videos" description="YouTube playlists and talks on ML, AI agents, paper reviews, and LLM evaluation.">
+<BaseLayout title="Videos" description="Turkish-language videos on attention variants, LLM evaluation, AI agents, and machine learning research.">
   <section class="videos-hero">
     <div class="videos-hero-bg" aria-hidden="true"></div>
     <div class="videos-hero-inner">
       <div>
         <h1>Videos & Series</h1>
         <p class="videos-lede">
-          Paper reviews, agentic development reflections, conversations on AI engineering, and Turkish-language LLM evaluation walkthroughs.
+          I explain how attention works, review papers, and share what I’ve learned from evaluating language models and building AI agents.
         </p>
         <p class="videos-stats">
           {playlistCount} Playlists · {singleCount} Featured Video · YouTube @mnusretozates
@@ -289,6 +289,15 @@ const singleCount = videos.filter((v) => v.data.kind === "video").length;
     margin-top: 0.45rem;
     font-family: var(--font-mono);
     font-size: 0.78rem;
+  }
+
+  @media (min-width: 821px) {
+    .playlist:first-child:nth-last-child(odd) {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+    }
   }
 
   @media (max-width: 820px) {

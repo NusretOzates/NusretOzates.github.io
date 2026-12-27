@@ -238,7 +238,7 @@ const socials: { label: string; href: string; icon: IconName }[] = [
       <div class="section-head-row">
         <div>
           <h2 id="videos-heading">Videos in Turkish</h2>
-          <p class="section-sub">I walk through research papers and show how I evaluate language models.</p>
+          <p class="section-sub">I explain attention variants, walk through research papers, and show how I evaluate language models.</p>
         </div>
         <a class="all-link" href="/videos/">
           <span>All videos</span>
@@ -765,6 +765,15 @@ const socials: { label: string; href: string; icon: IconName }[] = [
     margin: 0;
     font-size: 0.9rem;
     color: var(--text-muted);
+  }
+
+  @media (min-width: 641px) {
+    .video-card:first-child:nth-last-child(odd) {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+    }
   }
 
   @media (max-width: 980px) {
