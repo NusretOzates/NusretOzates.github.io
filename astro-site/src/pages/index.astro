@@ -255,13 +255,13 @@ const socials: { label: string; href: string; icon: IconName }[] = [
           return (
             <a class="video-card" href={`/videos/#${anchor}`}>
               <div class="video-thumb">
-                <img src={video.data.thumbnail} alt="" width="480" height="360" loading="lazy" />
-                <span class="video-kind">{isSingle ? "Video" : "Playlist"}</span>
+                <img src={video.data.thumbnail} alt="" width="1280" height="720" loading="lazy" />
                 <span class="play-badge" aria-hidden="true">
                   <Icon name="play" size={16} />
                 </span>
               </div>
               <div class="video-info">
+                <span class="video-kind">{isSingle ? "Video" : "Playlist"}</span>
                 <h3>{video.data.title}</h3>
                 <p>{video.data.description}</p>
               </div>
@@ -721,19 +721,11 @@ const socials: { label: string; href: string; icon: IconName }[] = [
   }
 
   .video-kind {
-    position: absolute;
-    left: 0.85rem;
-    top: 0.85rem;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 0.24rem 0.6rem;
-    border-radius: 999px;
-    background: rgba(8, 13, 19, 0.78);
-    color: #f3efe6;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    backdrop-filter: blur(8px);
+    display: block;
+    margin-bottom: 0.55rem;
+    font-size: 0.925rem;
+    font-weight: 500;
+    color: var(--text-muted);
   }
 
   .play-badge {
@@ -757,14 +749,17 @@ const socials: { label: string; href: string; icon: IconName }[] = [
   }
 
   .video-info h3 {
-    margin: 0 0 0.4rem;
-    font-size: 1.12rem;
+    margin: 0 0 0.65rem;
+    font-size: clamp(1.55rem, 2vw, 1.85rem);
+    line-height: 1.2;
   }
 
   .video-info p {
     margin: 0;
-    font-size: 0.9rem;
-    color: var(--text-muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    text-wrap: pretty;
   }
 
   @media (min-width: 641px) {
@@ -773,6 +768,10 @@ const socials: { label: string; href: string; icon: IconName }[] = [
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: center;
+    }
+
+    .video-card:first-child:nth-last-child(odd) .video-info {
+      padding-inline: clamp(1.5rem, 3vw, 3rem);
     }
   }
 

@@ -1,6 +1,6 @@
 title: Attention is whaaat?
 kind: playlist
-description: I start with vanilla attention, then show how multi-query attention (MQA) and grouped-query attention (GQA) shrink the KV cache.
+description: I explain vanilla attention, then show how MQA and GQA reduce the memory needed for the KV cache.
 playlistId: PLFNaAyenECGg
 href: https://www.youtube.com/playlist?list=PLFNaAyenECGg
-thumbnail: https://i.ytimg.com/vi/h8JM_LkFfzo/hqdefault.jpg
+thumbnail: https://i.ytimg.com/vi_webp/h8JM_LkFfzo/maxresdefault.webp
